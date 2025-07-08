@@ -1,0 +1,21 @@
+{
+  "institution": [
+    "Rīgas Tehniskās universitātes",
+    "Liepājas Jūrniecības koledža"
+  ],
+  "contact": {
+    "phone": "+371 63424880",
+    "mobile": "+371 29130491",
+    "email": "kanceleja@ljk.lv",
+    "address": "Uliha ielā 5, Liepāja, LV-3401",
+    "hours": [
+      "Pirmdien - Ceturtdien: 08:00 - 16:30",
+      "Piektdien: 08:00 - 14:00"
+    ]
+  },
+  "social": {
+    "facebook": "https://facebook.com/ljk.lv",
+    "instagram": "https://instagram.com/ljk.lv",
+    "tiktok": "https://tiktok.com/@ljk_lv"
+  }
+}

@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/* ============
+   Kontrasta režīmi
+   ============ */
+
+/* Default režīms (bez kontrasta) */
+:root:not([data-contrast]),
+[data-contrast="default"] {
+  --bg-color: #1B6250;       /* Tavs LJk zaļais */
+  --text-color: #ffffff;
+  --border-color: #1B6250;
+  --highlight-color: #1e40af;
+  --leftside-color: #1B6250;
+  --button-color: #1B6250;
+  --button-text-color: #ffffff;
+}
+
+/* Kontrasts 1: Melns uz balta */
+[data-contrast="contrast-1"] {
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  --border-color: #000000;
+}
+
+/* Kontrasts 2: Balts uz melna */
+[data-contrast="contrast-2"] {
+  --bg-color: #000000;
+  --text-color: #ffffff;
+  --border-color: #ffffff;
+}
+
+/* Kontrasts 3: Dzeltens uz melna */
+[data-contrast="contrast-3"] {
+  --bg-color: #000000;
+  --text-color: #FFF86E;
+  --border-color: #FFF86E;
+}
+
+/* Kontrasts 4: Dzeltens fons, melns teksts */
+[data-contrast="contrast-4"] {
+  --bg-color: #FFF86E;
+  --text-color: #000000;
+  --border-color: #000000;
+}
+
+
+/* ============
+   Kopējie izmantojamie mainīgie
+   ============ */
+
+/* Banner teksta izņēmums - lai kontrastā mainās arī highlight/button */
+[data-contrast="contrast-1"],
+[data-contrast="contrast-2"],
+[data-contrast="contrast-3"],
+[data-contrast="contrast-4"],
+[data-contrast="default"],
+:root:not([data-contrast]) {
+  --highlight-color: var(--text-color);
+  --button-color: var(--bg-color);
+  --button-text-color: var(--text-color);
+  --leftside-color: var(--text-color);
+}
+
+
+/* ============
+   Pielāgotās klases
+   ============ */
+
+.bg-ljkgreen {
+  background-color: #1B6250;
+}
+.text-ljkgreen {
+  color: #1B6250;
+}
+.border-ljkgreen {
+  border-color: #1B6250;
+}
+.hover\:bg-ljkgreen-light:hover {
+  background-color: #26755e;
+}
+
+
+/* ============
+   Banner robeža tikai desktop
+   ============ */
+@media (min-width: 899px) {
+  :root:not([data-contrast]) .banner,
+  [data-contrast="default"] .banner {
+    border-bottom: 1px solid #e5e7eb;
+  }
+}
+
+
+/* ============
+   Teksta ēnas / kontūras
+   ============ */
+.text-outline {
+  text-shadow:
+    -1px -1px 0 var(--bg-color),
+     1px -1px 0 var(--bg-color),
+    -1px  1px 0 var(--bg-color),
+     1px  1px 0 var(--bg-color);
+}
+

@@ -1,0 +1,54 @@
+{
+  "navLinks": [
+    { "label": "PAR KOLEDŽU", "href": "" },
+    { "label": "UZŅEMŠANA", "href": "" },
+    { "label": "STUDENTIEM", "href": "" },
+    { "label": "JŪRNIEKU KURSI", "href": "" },
+    { "label": "KONTAKTI", "href": "" }
+  ],
+  "rightLinks": [
+    {
+      "label": "Language",
+      "icon": "/images/icons/globe-gray.svg",
+      "href": "#"
+    },
+    {
+      "label": "Piekļūstamība",
+      "icon": "/images/icons/accessibility-gray.svg",
+      "href": "#",
+      "sizeClass": "w-[31px] h-[31px]"
+    }
+  ],
+  "headerStyle": {
+  "default": {
+    "bg": "#ffffff",
+    "text": "#000000",
+    "border": "#1B6250",
+    "hover": "#256250"
+  },
+    "contrast-1": {
+      "bg": "#ffffff",
+      "text": "#000000",
+      "border": "#000000",
+      "hover": "#555555"
+    },
+    "contrast-2": {
+      "bg": "#000000",
+      "text": "#ffffff",
+      "border": "#ffffff",
+      "hover": "#cccccc"
+    },
+    "contrast-3": {
+      "bg": "#000000",
+      "text": "#FFF86E",
+      "border": "#FFF86E",
+      "hover": "#ffff99"
+    },
+    "contrast-4": {
+      "bg": "#FFF86E",
+      "text": "#000000",
+      "border": "#000000",
+      "hover": "#333333"
+    }
+  }
+}
