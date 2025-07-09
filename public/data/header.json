@@ -1,10 +1,10 @@
 {
   "navLinks": [
-    { "label": "PAR KOLEDŽU", "href": "" },
-    { "label": "UZŅEMŠANA", "href": "" },
-    { "label": "STUDENTIEM", "href": "" },
-    { "label": "JŪRNIEKU KURSI", "href": "" },
-    { "label": "KONTAKTI", "href": "" }
+    { "label": "PAR KOLEDŽU",      "href": "/par-koledzu" },
+    { "label": "UZŅEMŠANA",        "href": "/uznemsana" },
+    { "label": "STUDENTIEM",       "href": "/studentiem" },
+    { "label": "JŪRNIEKU KURSI",   "href": "/jurnieku-kursi" },
+    { "label": "KONTAKTI",         "href": "/kontakti" }
   ],
   "rightLinks": [
     {

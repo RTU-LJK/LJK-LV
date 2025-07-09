@@ -19,8 +19,9 @@ export default function Imagestrip({ items }: Props) {
   );
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
-  // Reference for auto-rotate timer ID
+
   const timerRef = useRef<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   // Function to (re)start the 10s auto-rotate timer
   const resetTimer = () => {
@@ -66,6 +67,18 @@ export default function Imagestrip({ items }: Props) {
     resetTimer();
     setIndex((i) => (i - 1 + items.length) % items.length);
   };
+  useEffect(() => {
+    setLoaded(false);
+  }, [index]);
+
+  if (!items || items.length === 0) {
+    return (
+      <section
+        className="relative overflow-hidden text-center bg-cover bg-center transition-all duration-500"
+        style={{ height: "80vh", backgroundColor: styles.bg2 }}
+      ></section>
+    );
+  }
 
   const current = items[index];
 
@@ -77,11 +90,19 @@ export default function Imagestrip({ items }: Props) {
         height: "80vh",
       }}
     >
-      {/* Overlay */}
-      <div
-        className="absolute inset-0"
-        style={{ backgroundColor: styles.bgOverlay }}
+      {/* Overlay using the same image to cover before bg loads */}
+      <img
+        src={current.image}
+        loading="lazy"
+        alt={current.title}
+        onLoad={() => setLoaded(true)}
+        className={
+          `absolute inset-0 w-full h-full object-cover
+           transition-opacity duration-700 ease-in-out
+           ${loaded ? "opacity-100" : "opacity-0"}`
+        }
       />
+      <div className="absolute inset-0" style={{ backgroundColor: styles.bgOverlay }} />
 
       {/* Navigation Arrows */}
       {items.length > 1 && (
@@ -133,7 +154,6 @@ export default function Imagestrip({ items }: Props) {
           {current.title}
         </h2>
 
-
         <a
           href={`/aktualitates/${current.slug}`}
           className="inline-block font-bold text-xl px-8 py-4 rounded transition mb-12 hover:scale-105"
@@ -160,8 +180,7 @@ export default function Imagestrip({ items }: Props) {
               className="w-3 h-3 rounded-full cursor-pointer"
               style={{
                 border: `1px solid ${styles.textOutline}`,
-                backgroundColor:
-                  i === index ? styles.buttonBorder : styles.bg,
+                backgroundColor: i === index ? styles.buttonBorder : styles.bg,
               }}
               aria-label={`Slide ${i + 1}`}
             />

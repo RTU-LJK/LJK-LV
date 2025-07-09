@@ -13,14 +13,21 @@ interface Partner {
 }
 
 const PARTNERS: Partner[] = [
-  { name: "Partneris 1", logo: "/images/partners/IZM-logo.png", url: "https://izm.gov.lv/lv" },
+  { name: "IZM", logo: "/images/partners/IZM-logo.png", url: "https://izm.gov.lv/lv" },
+  { name: "Partneris 2", logo: "/images/partners/OJ-logo.jpg", url: "https://ojcrewriga.com/" },
   { name: "Partneris 2", logo: "/images/partners/LKMA-logo.png", url: "https://lkma.lv" },
-  { name: "Partneris 3", logo: "/images/partners/LJA-logo.png", url: "https://rtu.lv/lv/lja" },
+  { name: "ANMB", logo: "/images/partners/ANMB-logo.png", url: "https://www.anmb.ro/eng/" },
+  { name: "LJA", logo: "/images/partners/LJA-logo.png", url: "https://rtu.lv/lv/lja" },
+  { name: "Liepaja SEZ", logo: "/images/partners/LSEZ-logo.png", url: "https://liepaja-sez.lv/" },
   { name: "Partneris 4", logo: "/images/partners/SM-logo.png", url: "https://sam.gov.lv" },
-  { name: "Partneris 5", logo: "/images/partners/RTU-logo.png", url: "https://rtu.lv" },
+  { name: "RTU", logo: "/images/partners/RTU-logo.png", url: "https://rtu.lv" },
+  { name: "Ultramarin", logo: "/images/partners/Ultramarine-logo.jpg", url: "https://ultramarin.lv/" },
   { name: "Partneris 6", logo: "/images/partners/LJS-logo.png", url: "https://ljs.lv" },
-  { name: "Partneris 7", logo: "/images/partners/LJAdminstracija-logo.png", url: "https://lja.lv" },
-   {name: "Partneris 7", logo: "/images/partners/LTMA-logo.png", url: "https://lajm.lt" },
+  { name: "LJA", logo: "/images/partners/LJAdminstracija-logo.png", url: "https://lja.lv" },
+  {name: "Partneris 8", logo: "/images/partners/LTMA-logo.png", url: "https://lajm.lt" },
+  {name: "LSC Group", logo: "/images/partners/LSC-logo.png", url: "https://lscgroup.lv" },
+  {name: "Boskalis", logo: "/images/partners/boskalis-logo.jpg", url: "https://boskalis.com" },
+  {name: "Boskalis", logo: "/images/partners/VILNIUS-TECH-LT.png", url: "https://boskalis.com" },
 ];
 
 const TRIPLE = [...PARTNERS, ...PARTNERS, ...PARTNERS];

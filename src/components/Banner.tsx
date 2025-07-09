@@ -1,10 +1,11 @@
+// src/components/Banner.tsx
 import { useEffect, useState } from "react";
 
 interface BannerData {
   left: {
     textLeft: string[];
     textRight: string[];
-    logo: Record<string, string> | string;
+    logo: Record<string, string>;
   };
   center: {
     main: string;
@@ -12,83 +13,53 @@ interface BannerData {
     author: string;
   };
   right: {
-    icon: Record<string, string> | string;
-    style?: Record<string, { bg: string; border: string }>;
-    link?: string;
+    icon: Record<string, string>;
+    style: Record<string, { bg: string; border: string }>;
+    link: string;
   };
-  bannerStyle?: Record<string, { bg: string; text: string; border: string }>;
-  centerTextColor?: Record<string, string>;
+  bannerStyle: Record<string, { bg: string; text: string; border: string }>;
+  centerTextColor: Record<string, string>;
   enabled: boolean;
 }
 
 export default function Banner() {
   const [data, setData] = useState<BannerData | null>(null);
-
-  const getContrastFromCookie = () => {
-    const match = document.cookie.match(/(^|;) ?contrastMode=([^;]*)(;|$)/);
-    return match ? match[2] : "default";
-  };
-
   const [contrast, setContrast] = useState<string>(() => {
-    const saved = getContrastFromCookie();
-    if (saved !== "default") {
-      document.documentElement.setAttribute("data-contrast", saved);
-    }
-    return saved;
+    // Lasām contrast mode no cookie (vai default)
+    const match = document.cookie.match(/(?:^|; )contrastMode=([^;]+)/);
+    const c = match ? decodeURIComponent(match[1]) : "default";
+    document.documentElement.setAttribute("data-contrast", c);
+    return c;
   });
 
+  // Ielādē banner.json no public/data
   useEffect(() => {
     fetch("/data/banner.json")
-      .then((res) => res.json())
-      .then((json) => setData(json))
-      .catch((err) => console.error("Neizdevās ielādēt banneri:", err));
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json: BannerData) => setData(json))
+      .catch(err => console.error("Neizdevās ielādēt banner.json:", err));
   }, []);
 
+  // Klausāmies contrast izmaiņas uz html elementa
   useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const newContrast =
-        document.documentElement.getAttribute("data-contrast") || "default";
-      setContrast(newContrast);
+    const obs = new MutationObserver(() => {
+      const c = document.documentElement.getAttribute("data-contrast") || "default";
+      setContrast(c);
     });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-
-    return () => observer.disconnect();
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-contrast"] });
+    return () => obs.disconnect();
   }, []);
 
   if (!data || !data.enabled) return null;
 
-  // Ikonas un logotipa izvēle
-  const iconUrl =
-    typeof data.right.icon === "string"
-      ? data.right.icon
-      : data.right.icon[contrast] || data.right.icon["default"];
-
-  const style =
-    data.right.style?.[contrast] || data.right.style?.default || {
-      bg: "#256250",
-      border: "#256250",
-    };
-
-  const logoUrl =
-    typeof data.left.logo === "string"
-      ? data.left.logo
-      : data.left.logo[contrast] || data.left.logo["default"];
-
-  // Kopējais banner wrapper stils
-  const bannerStyle =
-    data.bannerStyle?.[contrast] || data.bannerStyle?.default || {
-      bg: "#1B6250",
-      text: "#ffffff",
-      border: "#1B6250",
-    };
-
-
-  const centerTextColor =
-    data.centerTextColor?.[contrast] || data.centerTextColor?.default || bannerStyle.text;
+  const logoUrl = data.left.logo[contrast] || data.left.logo.default;
+  const iconUrl = data.right.icon[contrast] || data.right.icon.default;
+  const rightStyle = data.right.style[contrast] || data.right.style.default;
+  const bannerStyle = data.bannerStyle[contrast] || data.bannerStyle.default;
+  const centerColor = data.centerTextColor[contrast] || data.centerTextColor.default;
 
   return (
     <div
@@ -100,67 +71,33 @@ export default function Banner() {
       }}
     >
       <div className="max-w-screen-xl mx-auto flex flex-col md:flex-row items-center justify-between px-4">
-        {/* Kreisā daļa */}
-        <div className="flex items-center gap-4 mb-4 md:mb-0">
+        {/* Kreisā daļa kā link uz mājaslapu */}
+        <a href="/" className="flex items-center gap-4 mb-4 md:mb-0">
           <div className="text-xl text-right leading-tight hidden sm:block">
-            {data.left.textLeft.map((line, i) => (
-              <div key={`left-${i}`}>{line}</div>
-            ))}
+            {data.left.textLeft.map((l, i) => <div key={i}>{l}</div>)}
           </div>
-          <img
-            src={logoUrl}
-            alt="RTU ģerbonis"
-            className="h-20 sm:h-24"
-          />
+          <img src={logoUrl} alt="RTU LJK logo" className="h-20 sm:h-24" />
           <div className="text-xl text-left leading-tight hidden sm:block">
-            {data.left.textRight.map((line, i) => (
-              <div key={`right-${i}`}>{line}</div>
-            ))}
+            {data.left.textRight.map((l, i) => <div key={i}>{l}</div>)}
           </div>
-        </div>
+        </a>
 
-        {/* Centra daļa */}
-         <div className="text-lg text-right leading-tight hidden sm:block">
-          <div
-            className="font-semibold text-left leading-snug"
-            style={{ color: "#174A90" }}
-          >
-            {data.center.main}
-          </div>
-          <div
-            className="italic text-xs text-center opacity-80"
-            style={{ color: centerTextColor }}
-          >
-            /{data.center.author}/
-          </div>
-          <div
-            className="italic text-sm mt-1 opacity-70"
-            style={{ color: centerTextColor }}
-          >
-            {data.center.quote}
-          </div>
+        {/* Centrālā daļa */}
+        <div className="text-lg text-center mb-4 md:mb-0">
+          <div className="font-semibold" style={{ color: "#174A90" }}>{data.center.main}</div>
+          <div className="italic text-xs opacity-80" style={{ color: centerColor }}>/ {data.center.author} /</div>
+          <div className="italic text-sm mt-1 opacity-70" style={{ color: centerColor }}>{data.center.quote}</div>
         </div>
 
         {/* Labā daļa */}
-        {iconUrl && (
-          <div className="hidden sm:block">
-            <a
-              href={data.right.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <div
-                className="h-16 w-16 rounded-full flex items-center justify-center transition-transform duration-300 hover:scale-105"
-                style={{
-                  backgroundColor: style.bg,
-                  border: `2px solid ${style.border}`,
-                }}
-              >
-                <img src={iconUrl} alt="Moodle" className="h-10 w-10" />
-              </div>
-            </a>
+        <a href={data.right.link} target="_blank" rel="noopener noreferrer" className="hidden sm:block">
+          <div
+            className="h-16 w-16 rounded-full flex items-center justify-center transition-transform duration-300 hover:scale-105"
+            style={{ backgroundColor: rightStyle.bg, border: `2px solid ${rightStyle.border}` }}
+          >
+            <img src={iconUrl} alt="Ikona" className="h-10 w-10" />
           </div>
-        )}
+        </a>
       </div>
     </div>
   );

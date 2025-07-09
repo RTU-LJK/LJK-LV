@@ -130,8 +130,9 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
           {/* Desktop nav */}
           <nav className="hidden min-[899px]:flex gap-10 text-sm sm:text-base font-sm">
             {data.navLinks.map((link, i) => (
-              <span
+              <a
                 key={i}
+                href={link.href}
                 className="cursor-pointer transition-colors"
                 style={{
                   color: headerStyle.text,
@@ -140,7 +141,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                 onMouseLeave={(e) => (e.currentTarget.style.color = headerStyle.text)}
               >
                 {link.label}
-              </span>
+              </a>
             ))}
           </nav>
 
@@ -197,8 +198,9 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
               style={{ borderColor: headerStyle.border }}
             >
               {data.navLinks.map((link, i) => (
-                <span
+                <a
                   key={i}
+                  href={link.href}
                   className="block py-2 px-3 rounded transition-colors"
                   style={{
                     color: headerStyle.text,
@@ -207,7 +209,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                   onMouseLeave={(e) => (e.currentTarget.style.color = headerStyle.text)}
                 >
                   {link.label}
-                </span>
+                </a>
               ))}
             </nav>
           </div>

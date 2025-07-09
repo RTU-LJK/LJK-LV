@@ -19,6 +19,8 @@ export interface ContrastStyles {
   waveColor?: string;
   highlight?: string;
   bg2?: string;
+  info?: string;
+  element?: string;
 }
 
 export const CONTRAST_THEME: Record<string, ContrastStyles> = {
@@ -40,6 +42,8 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     textOutline: "transparent",
     waveColor: "#1B6250",
     highlight: "#1B6250",
+    info: "#6C757D",
+    element: "#1B6250"
   },
   "contrast-1": {
     bg: "#ffffff",
@@ -59,6 +63,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     textOutline: "#ffffff",
     waveColor: "#ffffff",
     highlight: "#000000",
+    element: "#CCCCCC",
   },
   "contrast-2": {
     bg: "#000000",
@@ -78,6 +83,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     textOutline: "#000000",
     waveColor: "#000000",
     highlight: "#ffffff",
+    element:"#333333",
   },
   "contrast-3": {
     bg: "#000000",
@@ -97,6 +103,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     textOutline: "#000000",
     waveColor: "#000000",
     highlight: "#FFF86E",
+    element:"#333216",
   },
   "contrast-4": {
     bg: "#FFF86E",
@@ -115,6 +122,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     linkText: "#000000",
     textOutline: "#FFF86E",
     waveColor: "#FFF86E",
-    highlight: "#000000"
+    highlight: "#000000",
+    element: "#CCC658",
   },
 };

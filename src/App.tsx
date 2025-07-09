@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Banner from './components/Banner';
 import ScrollToTopButton from './components/elements/ScrollToTopButton';
+import PageSkeleton from './pages/PageSkeleton';
+import ArticlePage from './pages/ArticlePage';
+import StudentsPage from './pages/StudentsPage';
+import Home from './pages/Home';
+import ParKoledzuPage from './pages/ParKoledzuPage';
+import UznemsanaPage from './pages/UznemsanaPage';
 
 export default function App() {
   // Cookie lasīšana
@@ -34,9 +39,14 @@ export default function App() {
   return (
     <BrowserRouter>
       <Banner />
-      <Header contrast={contrast} onContrastChange={handleContrastChange} />
+      <Header contrast={contrast} onContrastChange={handleContrastChange} /> 
       <Routes>
-        <Route path="/*" element={<Home />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/aktualitates/:slug" element={<ArticlePage />} />
+        <Route path="/par-koledzu" element={<ParKoledzuPage />} />
+        <Route path="/uznemsana" element={<UznemsanaPage />} />
+        <Route path="/studentiem" element={<StudentsPage />} />
+        <Route path="/:slug" element={<PageSkeleton />} />
       </Routes>
       <ScrollToTopButton/>
       <Footer />
