@@ -1,6 +1,6 @@
 // src/App.tsx
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import ArticlePage from './pages/ArticlePage'
 import StudentsPage from './pages/StudentsPage'
@@ -10,6 +10,25 @@ import UznemsanaPage from './pages/UznemsanaPage'
 import PageContent from './pages/PageContent'
 import PageShellLayout from './pages/PageShellLayout'
 import { CONTRAST_THEME } from './theme/contrastTheme'
+import { useLocation } from 'react-router-dom'
+
+function GlobalClickHandler({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
+      if (a && a.getAttribute('href')?.startsWith('/') && a.getAttribute('href') !== location.pathname) {
+        e.preventDefault()
+        navigate(a.getAttribute('href')!)
+      }
+    }
+    document.body.addEventListener('click', onClick)
+    return () => document.body.removeEventListener('click', onClick)
+  }, [navigate, location])
+  return <>{children}</>
+}
+
 
 export default function App() {
 
@@ -40,6 +59,7 @@ export default function App() {
       }}
     >
       <BrowserRouter>
+      <GlobalClickHandler>
         <Routes>
           <Route
             element={
@@ -51,15 +71,16 @@ export default function App() {
           >
             <Route path="/" element={<Home />} />
               <Route path="/aktualitates/:slug" element={<ArticlePage />} />
-                <Route path="/par-koledzu" element={<ParKoledzuPage/>} />
-                <Route path="/uznemsana" element={<UznemsanaPage/>} />
-                <Route path="/studentiem" element={<StudentsPage/>} />
-                <Route element={<PageShellLayout />}>
-                <Route path="studentiem/:slug" element={<PageContent />} />
+                  <Route path="/par-koledzu" element={<ParKoledzuPage/>} />
+                  <Route path="/uznemsana" element={<UznemsanaPage/>} />
+                  <Route path="/studentiem" element={<StudentsPage/>} />
+                  <Route element={<PageShellLayout />}>
+                  <Route path="studentiem/:slug" element={<PageContent />} />
                 <Route path=":slug" element={<PageContent />} />
             </Route>
           </Route>
         </Routes>
+        </GlobalClickHandler>
       </BrowserRouter>
     </div>
   )

@@ -80,7 +80,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
   const bgColor     = isMobile ? styles.linkBg   ?? styles.bg : styles.bg
   const textColor   = isMobile ? styles.buttonText ?? styles.text : styles.text
   const borderColor = styles.buttonText
-  const hoverColor  = styles.hover
+  const hoverColor  = styles.text
 
   // resolve logo URL
   const logoUrl =
@@ -108,7 +108,6 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
               {bannerData.textLeft.map((l, i) => <div key={i}>{l}</div>)}
                 </div>
 
-                {/* ← logo, kas mobilajā versijā aizved uz "/" */}
                 <Link to="/">
                   <img src={logoUrl} alt="Logo" className="h-12 w-auto" />
                 </Link>
@@ -151,7 +150,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                     onClick={() => setAccessibilityOpen((p) => !p)}
                   >
                     <PersonStanding
-                      className="w-[2em] h-[2em] hover:scale-110"
+                      className="w-[2em] h-[2em] hover:scale-110 cursor-pointer"
                       style={{ color: textColor }}
                     />
                   </button>

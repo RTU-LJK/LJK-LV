@@ -3,6 +3,7 @@ import Banner from './Banner'
 import Header from './Header'
 import ScrollToTopButton from './elements/ScrollToTopButton'
 import Footer from './Footer'
+import CookieButton from './elements/CookieButton'
 
 export default function Layout({
   contrast,
@@ -18,6 +19,7 @@ export default function Layout({
       <main className="flex-1">
         <Outlet />                                          
       </main>
+      <CookieButton />
       <ScrollToTopButton />
       <Footer />
     </div>

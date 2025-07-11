@@ -94,7 +94,7 @@ export default function AccessibilityMenu({
                 onClick={() => handleFontSizeChange(size)}
                 style={{
                   border: `1px solid ${styles.buttonBorder}`,
-                  backgroundColor: isActive ? styles.linkBg : "transparent",
+                  backgroundColor: isActive ? styles.element : "transparent",
                   color: isActive ? styles.buttonText : styles.text,
                   borderRadius: '0.25rem',
                   padding: '0.25rem 0.5rem',

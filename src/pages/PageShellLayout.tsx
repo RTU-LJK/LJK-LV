@@ -103,17 +103,17 @@ useEffect(() => {
       <header
         style={{
           position: 'sticky',
-          top: '64px',
+          top: '80px',
           zIndex: 10,
           backgroundColor: styles.element ?? ''
         }}
       >
         <div
-          className="max-w-4xl mx-auto px-4 flex items-center justify-start"
-          style={{ height: '3rem' }}
+          className="max-w-[1100px] mx-auto px-4 flex items-center justify-start"
+          style={{ height: '2.9rem' }}
         >
           <h1
-            className="font-bold text-lg uppercase text-left"
+            className="font-bold text-md uppercase text-left"
             style={{ color: styles.buttonText ?? '', paddingLeft: '1rem' }}
           >
             {page?.title || '…'}

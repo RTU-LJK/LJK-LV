@@ -40,7 +40,7 @@ export default function ScrollToTopButton() {
       // 4. Inline style no CONTRAST_THEME
       style={{
         border: `1px solid ${styles.buttonText}`,
-        backgroundColor: styles.linkBg,
+        backgroundColor: styles.element,
         color: styles.linkText,
    
       }}

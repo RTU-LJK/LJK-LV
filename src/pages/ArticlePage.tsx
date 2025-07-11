@@ -208,7 +208,7 @@ export default function ArticlePage() {
         }}
       >
         <div
-          className="px-6 max-w-[1100px] mx-auto py-2 text-left font-bold uppercase text-sm"
+          className="px-6 max-w-[1100px] mx-auto py-3 text-left font-bold uppercase text-md"
           style={{ backgroundColor: styles.element, color: styles.buttonText }}
         >
           Aktualitātes
