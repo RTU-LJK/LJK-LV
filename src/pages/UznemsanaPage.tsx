@@ -19,7 +19,7 @@ const bottomCards: Card[] = [
   { to: "/studentiem/dokumenti", title: "Noteikumi",            img: "/images/dokumenti.jpg" },
   { to: "/studentiem/aptaujas", title: "Medicīniskā komisija",  img: "/images/aptaujas.jpg" },
   { to: "/studentiem/aptaujas", title: "Rezultāti",             img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas", title: "Dokumenti",             img: "/images/aptaujas.jpg" },
+  { to: "/studentiem/aptaujas", title: "Dokumenti",             img: "/images/kartinas/dokumenti.jpg" },
 ];
 
 export default function UznemsanaPage() {

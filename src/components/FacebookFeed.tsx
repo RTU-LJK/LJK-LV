@@ -1,4 +1,3 @@
-// src/components/FacebookFeed.tsx
 import { useEffect } from "react";
 
 declare global {
@@ -9,13 +8,25 @@ declare global {
 
 export function FacebookFeed() {
   useEffect(() => {
-    if ((window as any).FB) return;
-    const script = document.createElement("script");
-    script.async = true;
-    script.defer = true;
-    script.crossOrigin = "anonymous";
-    script.src = "https://connect.facebook.net/lv_LV/sdk.js#xfbml=1&version=v15.0";
-    document.body.appendChild(script);
+    // 1) Pārliecinies, ka ir fb-root konteiners
+    if (!document.getElementById("fb-root")) {
+      const root = document.createElement("div");
+      root.id = "fb-root";
+      document.body.prepend(root);
+    }
+
+    // 2) Ielādē SDK, ja nav ielādēts; pēc tam parsē XFBML
+    if (!(window as any).FB) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.defer = true;
+      script.crossOrigin = "anonymous";
+      script.src = "https://connect.facebook.net/lv_LV/sdk.js#xfbml=1&version=v15.0";
+      script.onload = () => window.FB.XFBML.parse();
+      document.body.appendChild(script);
+    } else {
+      window.FB.XFBML.parse();
+    }
   }, []);
 
   return (
@@ -23,7 +34,7 @@ export function FacebookFeed() {
       className="w-full"
       style={{
         maxWidth: 320,
-        height: 420,        // ← šeit
+        height: 420,
         overflowY: "auto",
         border: "1px solid #ddd",
         borderRadius: 4,

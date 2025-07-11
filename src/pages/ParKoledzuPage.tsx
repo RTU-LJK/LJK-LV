@@ -9,10 +9,10 @@ interface Card {
 }
 
 const cards: Card[] = [
-  { to: "/studentiem/programmas",       title: "Par mums",        img: "/images/programmas.jpg" },
-  { to: "/studentiem/konsultacijas",    title: "Aktualitātes",     img: "/images/konsultacijas.jpg" },
-  { to: "/studentiem/nodarbibu-grafiki",title: "Dokumenti",  img: "/images/grafiki.jpg" },
-  { to: "/studentiem/dokumenti",         title: "Erasmus +",         img: "/images/dokumenti.jpg" },
+  { to: "/par-koledzu/prar-mums",       title: "Par mums",        img: "/images/kartinas/par-mums.jpg" },
+  { to: "/par-koledzu/aktualitates",    title: "Aktualitātes",     img: "/images/kartinas/aktualitates.jpg" },
+  { to: "/par-koledzu/dokumenti",title: "Dokumenti",  img: "/images/kartinas/dokumenti.jpg" },
+  { to: "/studentiem/dokumenti",         title: "Erasmus +",         img: "/images/kartinas" },
   { to: "/studentiem/aptaujas",         title: "Konferences",          img: "/images/aptaujas.jpg" },
   { to: "/studentiem/aptaujas",         title: "Projekti",          img: "/images/aptaujas.jpg" },
   { to: "/studentiem/aptaujas",         title: "Privātuma politika",          img: "/images/aptaujas.jpg" },

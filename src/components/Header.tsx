@@ -1,212 +1,197 @@
-import { useEffect, useRef, useState } from "react";
-import { Menu, X, Globe, PersonStanding } from "lucide-react";
-import AccessibilityMenu from "./AccessibilityMenu";
-import BottomNavMobile from "./BottomNavMobile";
+// src/components/Header.tsx
+import { useState, useEffect, useRef } from "react"
+import { Menu, X, Globe, PersonStanding } from "lucide-react"
+import { Link } from "react-router-dom"
+import AccessibilityMenu from "./AccessibilityMenu"
+import BottomNavMobile from "./BottomNavMobile"
+import { CONTRAST_THEME } from "../theme/contrastTheme"
 
 interface NavLink {
-  label: string;
-  href: string;
-}
-
-interface HeaderData {
-  navLinks: NavLink[];
-  rightLinks: {
-    label: string;
-    icon: string;
-    href: string;
-    sizeClass?: string;
-  }[];
-  headerStyle?: Record<
-    string,
-    { bg: string; text: string; border: string; hover: string }
-  >;
+  label: string
+  href: string
 }
 
 interface BannerLeftData {
-  textLeft: string[];
-  textRight: string[];
-  logo: Record<string, string> | string;
+  textLeft: string[]
+  textRight: string[]
+  logo: Record<string, string> | string
 }
 
 interface HeaderProps {
-  contrast: string;
-  onContrastChange: (mode: string) => void;
+  contrast: string
+  onContrastChange: (mode: string) => void
 }
 
 export default function Header({ contrast, onContrastChange }: HeaderProps) {
-  const [data, setData] = useState<HeaderData | null>(null);
-  const [bannerData, setBannerData] = useState<BannerLeftData | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [accessibilityMenuOpen, setAccessibilityMenuOpen] = useState(false);
+  const [navLinks, setNavLinks] = useState<NavLink[]>([])
+  const [bannerData, setBannerData] = useState<BannerLeftData | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" && window.innerWidth <= 898
-  );
+  )
 
-  const menuRef = useRef<HTMLDivElement>(null);
-  const accessibilityRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null)
+  const accessibilityRef = useRef<HTMLDivElement>(null)
 
+  // fetch navLinks + banner
   useEffect(() => {
     fetch("/data/header.json")
-      .then((res) => res.json())
-      .then(setData)
-      .catch(console.error);
+      .then((r) => r.json())
+      .then((j) => setNavLinks(j.navLinks))
+      .catch(console.error)
 
     fetch("/data/banner.json")
-      .then((res) => res.json())
-      .then((json) => setBannerData(json.left))
-      .catch(console.error);
-  }, []);
+      .then((r) => r.json())
+      .then((j) => setBannerData(j.left))
+      .catch(console.error)
+  }, [])
 
+  // track mobile vs desktop
   useEffect(() => {
-    const handleResize = () => {
-      const isNowMobile = window.innerWidth <= 898;
-      setIsMobile(isNowMobile);
-      if (!isNowMobile) setMenuOpen(false);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    const onResize = () => {
+      const mobile = window.innerWidth <= 898
+      setIsMobile(mobile)
+      if (!mobile) setMenuOpen(false)
+    }
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [])
 
+  // close accessibility menu on outside click
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const onClickOutside = (e: MouseEvent) => {
       if (
         accessibilityRef.current &&
         !accessibilityRef.current.contains(e.target as Node) &&
         !menuRef.current?.contains(e.target as Node)
       ) {
-        setAccessibilityMenuOpen(false);
+        setAccessibilityOpen(false)
       }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    }
+    document.addEventListener("mousedown", onClickOutside)
+    return () => document.removeEventListener("mousedown", onClickOutside)
+  }, [])
 
-  if (!data || !bannerData) return null;
+  if (!bannerData) return null
 
-  // 1️⃣ - Kontrasta stili no header.json
-  const headerStyle =
-    data.headerStyle?.[contrast] ||
-    data.headerStyle?.default || {
-      bg: "var(--bg-color)",
-      text: "var(--text-color)",
-      border: "var(--border-color)",
-      hover: "var(--hover-color)",
-    };
+  // grab current styles
+  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
+  const bgColor     = isMobile ? styles.linkBg   ?? styles.bg : styles.bg
+  const textColor   = isMobile ? styles.buttonText ?? styles.text : styles.text
+  const borderColor = styles.buttonText
+  const hoverColor  = styles.hover
 
+  // resolve logo URL
   const logoUrl =
     typeof bannerData.logo === "string"
       ? bannerData.logo
-      : bannerData.logo[contrast] || bannerData.logo["default"];
+      : bannerData.logo[contrast] || bannerData.logo.default
 
   return (
     <>
       <header
         className="sticky top-0 z-50 shadow"
         style={{
-          backgroundColor: headerStyle.bg,
-          borderBottom: `1px solid ${headerStyle.border}`,
+          backgroundColor: bgColor,
+          borderBottom: `1px solid ${borderColor}`,
           height: "5rem",
         }}
       >
         <div
           className="relative flex items-center justify-between px-4 py-3 max-w-screen-xl mx-auto"
-          style={{ color: headerStyle.text }}
+          style={{ color: textColor }}
         >
-          {/* Left (Mobile): Logo and Texts */}
+          {/* Mobile banner + logo */}
           <div className="flex items-center gap-2 text-sm leading-tight min-[899px]:hidden">
             <div className="text-right">
-              {bannerData.textLeft.map((line, i) => (
-                <div key={`l-${i}`}>{line}</div>
-              ))}
+              {bannerData.textLeft.map((l, i) => <div key={i}>{l}</div>)}
+                </div>
+
+                {/* ← logo, kas mobilajā versijā aizved uz "/" */}
+                <Link to="/">
+                  <img src={logoUrl} alt="Logo" className="h-12 w-auto" />
+                </Link>
+
+                <div className="text-left">
+                  {bannerData.textRight.map((l, i) => <div key={i}>{l}</div>)}
+                </div>
             </div>
-            <img src={logoUrl} alt="Logo" className="h-12 w-auto" />
-            <div className="text-left">
-              {bannerData.textRight.map((line, i) => (
-                <div key={`r-${i}`}>{line}</div>
-              ))}
-            </div>
-          </div>
 
           {/* Desktop nav */}
-          <nav className="hidden min-[899px]:flex gap-10 text-sm sm:text-base font-sm">
-            {data.navLinks.map((link, i) => (
+          <nav className="hidden min-[899px]:flex gap-10 text-sm sm:text-base">
+            {navLinks.map((link, i) => (
               <a
                 key={i}
                 href={link.href}
                 className="cursor-pointer transition-colors"
-                style={{
-                  color: headerStyle.text,
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = headerStyle.hover)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = headerStyle.text)}
+                style={{ color: textColor }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = textColor)}
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right side */}
-          <div ref={menuRef} className="relative flex items-center gap-3 md:gap-4 ml-auto">
-            <div className="hidden min-[899px]:flex flex-col items-center text-[12px] leading-tight">
-              <button className="p-2" title="Language">
-                <Globe className="w-[1.9em] h-[1.9em]" style={{ color: headerStyle.text }} />
-              </button>
-              <span style={{ color: headerStyle.text }}>Language</span>
-            </div>
-
-            <div className="hidden min-[899px]:flex flex-col items-center text-[12px] leading-tight">
-              <button
-                className="p-2 cursor-pointer"
-                title="Piekļūstamība"
-                onClick={() => {
-                  if (menuOpen) setMenuOpen(false);
-                  setAccessibilityMenuOpen((prev) => !prev);
-                }}
-              >
-                <PersonStanding className="w-[2.1em] h-[2.1em] hover:scale-110" style={{ color: headerStyle.text }} />
-              </button>
-              <span style={{ color: headerStyle.text }}>Piekļūstamība</span>
-            </div>
-
+          {/* Icons & toggles */}
+          <div ref={menuRef} className="relative flex items-center gap-3 ml-auto">
+            {!isMobile && (
+              <>
+                <div className="flex flex-col items-center text-[12px]">
+                  <button title="Language" className="p-2">
+                    <Globe className="w-[1.9em] h-[1.9em]" style={{ color: textColor }} />
+                  </button>
+                  <span style={{ color: textColor }}>Language</span>
+                </div>
+                <div className="flex flex-col items-center text-[12px]">
+                  <button
+                    title="Piekļūstamība"
+                    className="p-2"
+                    onClick={() => setAccessibilityOpen((p) => !p)}
+                  >
+                    <PersonStanding
+                      className="w-[2em] h-[2em] hover:scale-110"
+                      style={{ color: textColor }}
+                    />
+                  </button>
+                  <span style={{ color: textColor }}>Piekļūstamība</span>
+                </div>
+              </>
+            )}
             <button
               className="block min-[899px]:hidden p-2"
               onClick={() => {
-                setMenuOpen((prev) => {
-                  if (!prev) setAccessibilityMenuOpen(false);
-                  return !prev;
-                });
+                setMenuOpen((p) => !p)
+                setAccessibilityOpen(false)
               }}
               aria-label="Toggle menu"
             >
               {menuOpen ? (
-                <X className="w-[1.4em] h-[1.4em]" style={{ color: headerStyle.text }} />
+                <X className="w-[1.4em] h-[1.4em]" style={{ color: textColor }} />
               ) : (
-                <Menu className="w-[1.4em] h-[1.4em]" style={{ color: headerStyle.text }} />
+                <Menu className="w-[1.4em] h-[1.4em]" style={{ color: textColor }} />
               )}
             </button>
           </div>
         </div>
 
-        {/* Drawer menu */}
-        {menuOpen && (
-          <div
-            className="block min-[899px]:hidden px-4 pb-4 pt-3"
-            style={{ backgroundColor: headerStyle.bg }}
-          >
-            <nav
-              className="flex flex-col gap-3 pt-3 border-t"
-              style={{ borderColor: headerStyle.border }}
-            >
-              {data.navLinks.map((link, i) => (
+        {/* Mobile slide-out */}
+        {menuOpen && isMobile && (
+          <div className="px-4 pt-3 pb-4" style={{ backgroundColor: bgColor }}>
+            <nav className="flex flex-col gap-3 pt-3 border-t" style={{ borderColor }}>
+              {navLinks.map((link, i) => (
                 <a
                   key={i}
                   href={link.href}
                   className="block py-2 px-3 rounded transition-colors"
-                  style={{
-                    color: headerStyle.text,
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = headerStyle.hover)}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = headerStyle.text)}
+                  style={{ color: textColor }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.color = hoverColor)
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.color = textColor)
+                  }
                 >
                   {link.label}
                 </a>
@@ -215,8 +200,8 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
           </div>
         )}
 
-        {/* AccessibilityMenu (desktop) */}
-        {!isMobile && accessibilityMenuOpen && (
+        {/* Desktop Accessibility menu */}
+        {!isMobile && accessibilityOpen && (
           <div
             ref={accessibilityRef}
             className="absolute z-50"
@@ -227,31 +212,33 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
               onSelectContrast={onContrastChange}
               maskEnabled={false}
               toggleMask={() => {}}
-              onClose={() => setAccessibilityMenuOpen(false)}
+              onClose={() => setAccessibilityOpen(false)}
             />
           </div>
         )}
       </header>
 
-      {/* AccessibilityMenu (mobile) */}
-      {isMobile && accessibilityMenuOpen && (
+      {/* Mobile Accessibility menu */}
+      {isMobile && accessibilityOpen && (
         <div ref={accessibilityRef} className="fixed bottom-[54px] left-0 w-full z-50">
           <AccessibilityMenu
             initialContrast={contrast}
             onSelectContrast={onContrastChange}
             maskEnabled={false}
             toggleMask={() => {}}
-            onClose={() => setAccessibilityMenuOpen(false)}
+            onClose={() => setAccessibilityOpen(false)}
           />
         </div>
       )}
 
+      {/* Bottom nav */}
       <BottomNavMobile
         onToggleAccessibility={() => {
-          if (menuOpen) setMenuOpen(false);
-          setAccessibilityMenuOpen((prev) => !prev);
+          setMenuOpen(false);                    // ① aizver hamburgermeni
+          setAccessibilityOpen(p => !p);         // ② tad toggle AccessibilityMenu
         }}
       />
+
     </>
-  );
+  )
 }
