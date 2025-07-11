@@ -1,1 +1,5 @@
 /*    /index.html   200
+<<<<<<< HEAD
+=======
+/api/*   /api/:splat   200
+>>>>>>> 3639d56b477e1c1027e3bce395ddb26839f84628
