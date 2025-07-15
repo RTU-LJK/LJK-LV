@@ -1,5 +1,6 @@
 // src/components/Banner.tsx
 import { useEffect, useState } from "react";
+import { CONTRAST_THEME } from "../theme/contrastTheme"; // Pievienojam importu kontrasta tēmām
 
 interface BannerData {
   left: {
@@ -59,7 +60,7 @@ export default function Banner() {
   const iconUrl = data.right.icon[contrast] || data.right.icon.default;
   const rightStyle = data.right.style[contrast] || data.right.style.default;
   const bannerStyle = data.bannerStyle[contrast] || data.bannerStyle.default;
-  const centerColor = data.centerTextColor[contrast] || data.centerTextColor.default;
+  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default; // Izmanto CONTRAST_THEME visām krāsām
 
   return (
     <div
@@ -84,11 +85,16 @@ export default function Banner() {
 
         {/* Centrālā daļa */}
         <div className="text-lg text-center mb-4 md:mb-0">
-          <div className="font-semibold" style={{ color: "#174A90" }}>{data.center.main}</div>
-          <div className="italic text-xs opacity-80" style={{ color: centerColor }}>/ {data.center.author} /</div>
-          <div className="italic text-sm mt-1 opacity-70" style={{ color: centerColor }}>{data.center.quote}</div>
+          <div className="font-semibold" style={{ color: contrast === "default" ? "#174A90" : styles.text }}>
+            {data.center.main}
+          </div>
+          <div className="italic text-xs opacity-80" style={{ color: styles.info }}>
+            / {data.center.author} /
+          </div>
+          <div className="italic text-sm mt-1 opacity-70" style={{ color: styles.info }}>
+            {data.center.quote}
+          </div>
         </div>
-
         {/* Labā daļa */}
         <a href={data.right.link} target="_blank" rel="noopener noreferrer" className="hidden sm:block">
           <div

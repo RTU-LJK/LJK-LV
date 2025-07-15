@@ -35,7 +35,7 @@ export default function AktualitatesText() {
             Lai vienmēr uzzinātu jaunāko un nozīmīgāko no Liepājas Jūrniecības koledžas, spied uz pogas zemāk!
           </p>
           <a
-            href="/aktualitates"
+            href="/par-koledzu/aktualitates"
             className="relative inline-flex items-center font-medium group"
             style={{ color: styles.highlight }}
             >

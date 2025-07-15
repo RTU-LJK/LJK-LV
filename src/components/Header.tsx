@@ -1,7 +1,7 @@
 // src/components/Header.tsx
 import { useState, useEffect, useRef } from "react"
 import { Menu, X, Globe, PersonStanding } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import AccessibilityMenu from "./AccessibilityMenu"
 import BottomNavMobile from "./BottomNavMobile"
 import { CONTRAST_THEME } from "../theme/contrastTheme"
@@ -33,6 +33,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
 
   const menuRef = useRef<HTMLDivElement>(null)
   const accessibilityRef = useRef<HTMLDivElement>(null)
+  const location = useLocation();
 
   // fetch navLinks + banner
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
   const bgColor     = isMobile ? styles.linkBg   ?? styles.bg : styles.bg
   const textColor   = isMobile ? styles.buttonText ?? styles.text : styles.text
   const borderColor = styles.buttonText
-  const hoverColor  = styles.text
+  const hoverColor  = styles.linkHover ?? styles.text
 
   // resolve logo URL
   const logoUrl =
@@ -91,7 +92,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
   return (
     <>
       <header
-        className="sticky top-0 z-50 shadow"
+        className={`sticky top-0 z-50 shadow${menuOpen && isMobile ? ' fixed w-full left-0 top-0' : ''}`}
         style={{
           backgroundColor: bgColor,
           borderBottom: `1px solid ${borderColor}`,
@@ -99,7 +100,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
         }}
       >
         <div
-          className="relative flex items-center justify-between px-4 py-3 max-w-screen-xl mx-auto"
+          className={`relative flex items-center justify-between px-4 py-3 max-w-screen-xl mx-auto z-50${menuOpen && isMobile ? ' fixed w-full left-0 top-0' : ''}`}
           style={{ color: textColor }}
         >
           {/* Mobile banner + logo */}
@@ -119,18 +120,21 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
 
           {/* Desktop nav */}
           <nav className="hidden min-[899px]:flex gap-10 text-sm sm:text-base">
-            {navLinks.map((link, i) => (
-              <a
-                key={i}
-                href={link.href}
-                className="cursor-pointer transition-colors"
-                style={{ color: textColor }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = textColor)}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link, i) => {
+              const isActive = location.pathname === link.href || (link.href !== '/' && location.pathname.startsWith(link.href));
+              return (
+                <a
+                  key={i}
+                  href={link.href}
+                  className={`cursor-pointer transition-colors${isActive ? ' font-bold' : ''}`}
+                  style={{ color: textColor }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = textColor)}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Icons & toggles */}
@@ -145,7 +149,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                 </div>
                 <div className="flex flex-col items-center text-[12px]">
                   <button
-                    title="Piekļūstamība"
+                    title="Pieejamība"
                     className="p-2"
                     onClick={() => setAccessibilityOpen((p) => !p)}
                   >
@@ -154,7 +158,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                       style={{ color: textColor }}
                     />
                   </button>
-                  <span style={{ color: textColor }}>Piekļūstamība</span>
+                  <span style={{ color: textColor }}>Pieejamība</span>
                 </div>
               </>
             )}
@@ -177,26 +181,35 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
 
         {/* Mobile slide-out */}
         {menuOpen && isMobile && (
-          <div className="px-4 pt-3 pb-4" style={{ backgroundColor: bgColor }}>
-            <nav className="flex flex-col gap-3 pt-3 border-t" style={{ borderColor }}>
-              {navLinks.map((link, i) => (
-                <a
-                  key={i}
-                  href={link.href}
-                  className="block py-2 px-3 rounded transition-colors"
-                  style={{ color: textColor }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.color = hoverColor)
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.color = textColor)
-                  }
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-          </div>
+          <>
+            {/* Overlay: semi-transparent, always below header */}
+            <div
+              className="fixed inset-0 z-40 transition-opacity"
+              style={{ backgroundColor: "rgba(0,0,0,0.5)", pointerEvents: 'auto' }}
+              onClick={() => setMenuOpen(false)}
+            />
+            {/* Mobile menu: above overlay, below header */}
+            <div className="px-4 pt-3 pb-4 z-50 relative" style={{ backgroundColor: bgColor }}>
+              <nav className="flex flex-col gap-3 pt-3 border-t" style={{ borderColor }}>
+                {navLinks.map((link, i) => (
+                  <a
+                    key={i}
+                    href={link.href}
+                    className="block py-2 px-3 rounded transition-colors"
+                    style={{ color: textColor }}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.color = hoverColor)
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.color = textColor)
+                    }
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          </>
         )}
 
         {/* Desktop Accessibility menu */}
@@ -233,8 +246,8 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
       {/* Bottom nav */}
       <BottomNavMobile
         onToggleAccessibility={() => {
-          setMenuOpen(false);                    // ① aizver hamburgermeni
-          setAccessibilityOpen(p => !p);         // ② tad toggle AccessibilityMenu
+          setMenuOpen(false);                   
+          setAccessibilityOpen(p => !p);        
         }}
       />
 

@@ -76,8 +76,8 @@ export default function StudentsPage() {
           <div className="h-40 w-full overflow-hidden">
             <img src={img} alt={title} className="w-full h-full object-cover" />
           </div>
-          <div className="p-4 text-center" style={{ backgroundColor: styles.bg2 }}>
-            <h2 className="text-lg font-semibold" style={{ color: styles.text }}>
+          <div className="p-4 text-center" style={{ backgroundColor: styles.element }}>
+            <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
               {title}
             </h2>
           </div>

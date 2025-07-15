@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { CONTRAST_THEME } from "../theme/contrastTheme";
 
@@ -9,15 +8,15 @@ interface Card {
 }
 
 const cards: Card[] = [
-  { to: "/par-koledzu/prar-mums",       title: "Par mums",        img: "/images/kartinas/par-mums.jpg" },
+  { to: "/par-koledzu/par-mums",       title: "Par mums",        img: "/images/kartinas/par-mums.jpg" },
   { to: "/par-koledzu/aktualitates",    title: "Aktualitātes",     img: "/images/kartinas/aktualitates.jpg" },
   { to: "/par-koledzu/dokumenti",title: "Dokumenti",  img: "/images/kartinas/dokumenti.jpg" },
-  { to: "/studentiem/dokumenti",         title: "Erasmus +",         img: "/images/kartinas" },
-  { to: "/studentiem/aptaujas",         title: "Konferences",          img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas",         title: "Projekti",          img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas",         title: "Privātuma politika",          img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas",         title: "Sīkdatņu politika",          img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas",         title: "Cenrādis",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/erasmus",         title: "Erasmus +",         img: "/images/kartinas" },
+  { to: "/par-koledzu/sadarbiba",         title: "Konferences",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/aptaujas",         title: "Projekti",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/privatuma-politika",         title: "Privātuma politika",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/sikdatnu-politika",         title: "Sīkdatņu politika",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/cenradis",         title: "Cenrādis",          img: "/images/aptaujas.jpg" },
 ];
 
 export default function StudentsPage() {
@@ -33,8 +32,9 @@ export default function StudentsPage() {
             <Link
               key={to}
               to={to}
+              data-router-link
               className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
-              style={{ backgroundColor: styles.element }}
+              style={{ backgroundColor: styles.bg2 }}
             >
               {/* attēla daļa */}
               <div className="h-40 w-full overflow-hidden">
@@ -46,9 +46,9 @@ export default function StudentsPage() {
               </div>
               <div
                 className="p-4 text-center"
-                style={{ backgroundColor: styles.bg2 }}
+                style={{ backgroundColor: styles.element }}
               >
-                <h2 className="text-lg font-semibold" style={{ color: styles.text }}>
+                <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
                   {title}
                 </h2>
               </div>

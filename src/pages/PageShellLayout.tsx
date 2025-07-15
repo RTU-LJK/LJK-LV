@@ -1,6 +1,6 @@
 // src/pages/PageShellLayout.tsx
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Outlet } from 'react-router-dom'
 import { CONTRAST_THEME } from '../theme/contrastTheme'
 
 interface FrontendPage {
@@ -62,26 +62,31 @@ export default function PageShellLayout() {
       .then((json: any) => {
         const d = json.data ?? json
         const loaded: FrontendPage = { slug: d.slug, title: d.title, content: d.content }
-        // update cache and then swap in next paint
         setPageCache(cache => ({ ...cache, [slug]: loaded }))
         requestAnimationFrame(() => setCurrentSlug(slug))
       })
-      .catch(err => console.error('Page fetch error:', err))
+      .catch(err => {
+        if (err.name !== 'AbortError') {
+          console.error('Page fetch error:', err)
+        }
+      })
   }, [])
 
   // On slug change or initial mount
   useEffect(() => {
-  if (!slug) return;
-  if (pageCache[slug]) {
-    setCurrentSlug(slug);
-  }
-}, [slug]);  // ← only slug as dep
+    if (!slug) return
+    if (pageCache[slug]) {
+      setCurrentSlug(slug)
+    }
+  }, [slug])
 
-// 2) Revalidate in background exactly once per slug
-useEffect(() => {
-  if (!slug) return;
-  fetchAndCache(slug);
-}, [slug]);  // ← only slug as dep
+  // Only revalidate in background if not already cached
+  useEffect(() => {
+    if (!slug) return
+    if (!pageCache[slug]) {
+      fetchAndCache(slug)
+    }
+  }, [slug, pageCache, fetchAndCache])
 
   // Intercept internal links to use SPA navigation
   useEffect(() => {
@@ -109,7 +114,7 @@ useEffect(() => {
         }}
       >
         <div
-          className="max-w-[1100px] mx-auto px-4 flex items-center justify-start"
+          className="max-w-[1000px] mx-auto px-4 flex items-center justify-start"
           style={{ height: '2.9rem' }}
         >
           <h1
@@ -124,12 +129,11 @@ useEffect(() => {
       <main
         style={{ color: styles.text, backgroundColor: styles.bg ?? '', padding: '1rem' }}
       >
-        {page && (
-          <article
-            className="prose max-w-4xl mx-auto mt-10 mb-10"
-            dangerouslySetInnerHTML={{ __html: page.content }}
-          />
-        )}
+        <div className="max-w-6xl mx-auto">
+          {page && (
+            <Outlet context={{ page, styles }} />
+          )}
+        </div>
       </main>
     </div>
   )

@@ -5,19 +5,19 @@ import { useEffect, useState } from "react";
 import { CONTRAST_THEME } from "../../theme/contrastTheme";
 
 export default function CookieButton() {
-  const { setOpen } = useConsent();
-  const [contrast, setContrast] = useState<string>(
+  const { open, setOpen } = useConsent();
+  const [contrast, setContrast] = useState(
     document.documentElement.getAttribute("data-contrast") || "default"
   );
+  const [hasConsent, setHasConsent] = useState(false);
 
+  // Watch contrast-mode changes
   useEffect(() => {
-    const updateContrast = () => {
+    const observer = new MutationObserver(() => {
       setContrast(
         document.documentElement.getAttribute("data-contrast") || "default"
       );
-    };
-    updateContrast();
-    const observer = new MutationObserver(updateContrast);
+    });
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-contrast"],
@@ -25,20 +25,29 @@ export default function CookieButton() {
     return () => observer.disconnect();
   }, []);
 
-  // Izvelkam stilu no tavas tēmas konfigurācijas
+  // Check for existing consent cookie
+  useEffect(() => {
+    const found = !!document.cookie.match(
+      /(^|;) ?liepajas_jurniecibas_koledza_cookie_consent=([^;]*)(;|$)/
+    );
+    setHasConsent(found);
+  }, [open]);
+
+  // Hide button only if NO consent yet
+  if (!hasConsent) return null;
+
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
   return (
     <button
-      onClick={() => setOpen(true)}
+      onClick={() => setOpen(!open)}       // <-- toggle now
       aria-label="Sīkdatņu iestatījumi"
-      className={`
+      className="cookie-button
         fixed z-50 w-12 h-12 rounded-full flex items-center justify-center
-        transition duration-300 cursor-pointer left-4 bottom-[4.5rem]
+        transition hover:scale-105  duration-300 cursor-pointer left-4 bottom-[4.5rem]
         min-[899px]:bottom-4
-      `}
+      "
       style={{
-        // piemērā izmantojam styles.element kā pogas bg un styles.text kā ikonas krāsu.
         backgroundColor: styles.element ?? styles.bg,
         color: styles.buttonText,
         border: `1px solid ${styles.buttonText}`,

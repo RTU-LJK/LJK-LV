@@ -12,8 +12,6 @@ interface Props {
 
 export default function AccessibilityMenu({
   onSelectContrast,
-  maskEnabled,
-  toggleMask,
   onClose,
 }: Props) {
   const [fontSize, setFontSize] = useState("100%");
@@ -74,8 +72,10 @@ export default function AccessibilityMenu({
       <button
         onClick={onClose}
         aria-label="Aizvērt piekļūstamības izvēlni"
-        className="absolute top-2 right-5 text-3xl font-bold cursor-pointer"
-        style={{ color: styles.text }}
+        className="absolute top-2 right-5 text-3xl font-bold cursor-pointer transition-colors"
+        style={{ color: styles.text, backgroundColor: 'transparent', borderRadius: '0.25rem' }}
+        onMouseEnter={e => (e.currentTarget.style.color = styles.element || "#f8f9fa")}
+        onMouseLeave={e => (e.currentTarget.style.color = styles.text || "#f8f9fa")}
       >
         ×
       </button>
@@ -149,9 +149,8 @@ export default function AccessibilityMenu({
 
       {/* Visual Mask Toggle */}
       <div>
-        <div className="font-medium mb-2">Vizualie rīki</div>
-        <button
-          onClick={toggleMask}
+        <button className="mt-4"
+          onClick={() => window.location.href = '/pieklustamiba'}
           style={{
             width: '100%',
             padding: '0.5rem',
@@ -162,7 +161,7 @@ export default function AccessibilityMenu({
             cursor: 'pointer'
           }}
         >
-          {maskEnabled ? "Izslēgt lapas masku" : "Ieslēgt lapas masku"}
+          Lasīt vairāk
         </button>
       </div>
     </div>

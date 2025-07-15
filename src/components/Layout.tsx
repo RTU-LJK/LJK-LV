@@ -4,6 +4,7 @@ import Header from './Header'
 import ScrollToTopButton from './elements/ScrollToTopButton'
 import Footer from './Footer'
 import CookieButton from './elements/CookieButton'
+import CookieConsentModal from './elements/CookieConsentModal'
 
 export default function Layout({
   contrast,
@@ -19,6 +20,7 @@ export default function Layout({
       <main className="flex-1">
         <Outlet />                                          
       </main>
+      <CookieConsentModal/>
       <CookieButton />
       <ScrollToTopButton />
       <Footer />

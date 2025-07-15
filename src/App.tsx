@@ -11,6 +11,11 @@ import PageContent from './pages/PageContent'
 import PageShellLayout from './pages/PageShellLayout'
 import { CONTRAST_THEME } from './theme/contrastTheme'
 import { useLocation } from 'react-router-dom'
+import ParKoledzuAktualitatesPage from './pages/ParKoledzuAktualitatesPage'
+import PieklustamibaPage from './pages/PieklustamibaPage'
+import { ConsentProvider } from './state/ConsentContext'
+import StudentuProgrammasPage from './pages/StudentuProgrammasPage'
+import PecPamatskolasPage from './pages/PecPamatskolasPage'
 
 function GlobalClickHandler({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
@@ -52,6 +57,7 @@ export default function App() {
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
 
   return (
+    <ConsentProvider>
     <div
       style={{
         backgroundColor: styles.bg,
@@ -74,8 +80,14 @@ export default function App() {
                   <Route path="/par-koledzu" element={<ParKoledzuPage/>} />
                   <Route path="/uznemsana" element={<UznemsanaPage/>} />
                   <Route path="/studentiem" element={<StudentsPage/>} />
+                  <Route path="/par-koledzu/aktualitates" element={<ParKoledzuAktualitatesPage />} />
+                  <Route path="/studentiem/programmas" element={<StudentuProgrammasPage />} />
+                  <Route path="/pieklustamiba" element={<PieklustamibaPage />} />
+                  <Route path="/uznemsana/pec-pamatskolas" element={<PecPamatskolasPage />} />
                   <Route element={<PageShellLayout />}>
                   <Route path="studentiem/:slug" element={<PageContent />} />
+                  <Route path="par-koledzu/:slug" element={<PageContent />} />
+                  <Route path="uznemsana/:slug" element={<PageContent />} />
                 <Route path=":slug" element={<PageContent />} />
             </Route>
           </Route>
@@ -83,5 +95,6 @@ export default function App() {
         </GlobalClickHandler>
       </BrowserRouter>
     </div>
+    </ConsentProvider>
   )
 }
