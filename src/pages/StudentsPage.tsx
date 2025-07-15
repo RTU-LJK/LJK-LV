@@ -9,14 +9,14 @@ interface Card {
 }
 
 const topCards: Card[] = [
-  { to: "/studentiem/nodarbibu-grafiki", title: "Nodarbību grafiki", img: "/images/kartinas/nodarbibu-grafiki.png" },
-  { to: "/studentiem/konsultaciju-laiki", title: "Konsultācijas", img: "/images/kartinas/konsultacijas.png" },
+  { to: "", title: "Nodarbību grafiki", img: "/images/kartinas/" },
+  { to: "/studentiem/konsultaciju-laiki", title: "Konsultācijas", img: "/images/kartinas/" },
 ]
 
 const bottomCards: Card[] = [
   { to: "/studentiem/programmas", title: "Programmas", img: "/images/kartinas/programmas.jpg" },
-  { to: "/studentiem/dokumenti", title: "Dokumenti", img: "/images/kartinas/dokumenti.jpg" },
   { to: "/studentiem/aptaujas", title: "Aptaujas", img: "/images/kartinas/aptaujas.jpeg" },
+  { to: "/studentiem/dokumenti", title: "Dokumenti", img: "/images/kartinas/dokumenti.jpg" },
 ]
 
 export default function StudentsPage() {

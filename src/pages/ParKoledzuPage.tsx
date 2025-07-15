@@ -16,7 +16,7 @@ const cards: Card[] = [
   { to: "/par-koledzu/aptaujas",         title: "Projekti",          img: "/images/aptaujas.jpg" },
   { to: "/par-koledzu/privatuma-politika",         title: "Privātuma politika",          img: "/images/aptaujas.jpg" },
   { to: "/par-koledzu/sikdatnu-politika",         title: "Sīkdatņu politika",          img: "/images/aptaujas.jpg" },
-  { to: "/par-koledzu/cenradis",         title: "Cenrādis",          img: "/images/aptaujas.jpg" },
+  { to: "/par-koledzu/cenradis",         title: "Cenrādis",          img: "/images/kartinas/cenradis.jpg" },
 ];
 
 export default function StudentsPage() {
