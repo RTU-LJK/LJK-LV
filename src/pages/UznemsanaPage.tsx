@@ -37,21 +37,21 @@ export default function UznemsanaPage() {
           to={to}
           className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
           style={{
-            backgroundColor: styles.bg2,            // initial background
+            backgroundColor: "transparent",            // initial background
             transition: "background-color 0.2s",    // smooth transition
           }}
           onMouseEnter={e => {
             e.currentTarget.style.backgroundColor = styles.cardHover!;
           }}
           onMouseLeave={e => {
-            e.currentTarget.style.backgroundColor = styles.bg2!;
+            e.currentTarget.style.backgroundColor = "transparent"!;
           }}
         >
-          <div className="h-60 w-full overflow-hidden">
+          <div className="h-69 w-full overflow-hidden border">
             <img src={img} alt={title} className="w-full h-full object-cover" />
           </div>
-          <div className="p-4 text-center" style={{ backgroundColor: styles.element }}>
-            <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
+          <div className="p-4 text-center" style={{ backgroundColor: styles.bg }}>
+            <h2 className="text-lg font-semibold" style={{ color: styles.text }}>
               {title}
             </h2>
           </div>
@@ -61,9 +61,9 @@ export default function UznemsanaPage() {
   );
 
   return (
-    <section style={{ background: styles.bg, color: styles.text }}>
-      <div className="px-8 py-12 max-w-screen-xl mx-auto pb-20">
-        <h1 className="text-3xl font-bold mb-4 text-center">
+    <section style={{ background: styles.UznemsanaBg, color: styles.buttonText }}>
+      <div className="px-8 py-12 max-w-screen-xl mx-auto pb-20 ">
+        <h1 className="text-4xl font-bold mb-4 text-center mt-8">
           RTU Liepājas Jūrniecības koledžas Uzņemšana
         </h1>
         <h2 className="text-xl text-center mb-12">
@@ -78,7 +78,7 @@ export default function UznemsanaPage() {
       </div>
 
       <LocationMap />
-
+      <div style={{ backgroundColor: styles.bg, color: styles.text }}>
       <FAQ>
         <FAQItem question="Jautājums 1" answer="Atbilde 1" />
         <FAQItem
@@ -93,6 +93,8 @@ export default function UznemsanaPage() {
         />
         <FAQItem question="Jautājums 3" answer="Atbilde 3" />
       </FAQ>
+      </div>
     </section>
+    
   );
 }

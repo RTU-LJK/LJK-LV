@@ -21,7 +21,7 @@ export default function PieklustamibaPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-4" style={{ backgroundColor: styles.bg, color: styles.text }}>
-      <h1 className="text-3xl font-bold mb-6 mt-12">Piekļūstamība</h1>
+      <h1 className="text-3xl font-bold mb-6 mt-6">Piekļūstamība</h1>
       <p className="mb-4">
         Šī lapa satur informāciju par vietnes piekļūstamības iespējām, kontrasta režīmiem un citiem rīkiem, kas palīdz padarīt saturu pieejamāku visiem lietotājiem.
       </p>

@@ -6,19 +6,19 @@ const CARDS = [
   {
     title: "Kuģu vadītājs",
     description: "Īss apraksts ...",
-    img: "/images/kartinas/",
+    img: "/images/sture.png",
     to: "/studentiem/programmas/jurnieciba"
   },
   {
     title: "Kuģu mehāniķis",
     description: "Īss apraksts ...",
-    img: "/images/kartinas/",
+    img: "/images/dzenskruve.png",
     to: "/studentiem/programmas/logistika"
   },
   {
     title: "Loģistikas speciālists",
     description: "Īss apraksts ...",
-    img: "/images/kartinas/",
+    img: "/images/enkurs.png",
     to: "/studentiem/programmas/inzenierzinatnes"
   }
 ];
@@ -49,7 +49,7 @@ export default function StudentuProgrammasPage() {
               key={card.to}
               className="group rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300 bg-white dark:bg-gray-900 flex flex-col items-center p-6 border"
               style={{
-                background: styles.bg,
+                background: styles.bg2,
                 color: styles.text,
                 border: `2px solid ${styles.buttonBorder}`,
                 minHeight: 420
@@ -58,7 +58,7 @@ export default function StudentuProgrammasPage() {
               <img
                 src={card.img}
                 alt={card.title}
-                className="w-full h-40 object-cover rounded mb-6"
+                className="w-full h-full object-cover rounded mb-6"
                 style={{background: styles.bg2 }}
               />
               <h2 className="text-xl font-semibold mb-2 text-center" style={{ color: styles.text }}>{card.title}</h2>
