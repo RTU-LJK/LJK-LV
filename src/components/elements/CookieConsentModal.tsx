@@ -23,7 +23,7 @@ export default function CookieConsentModal() {
 
   useEffect(() => {
     const consent = document.cookie.match(
-      /(^|;) ?liepajas_jurniecibas_koledza_cookie_consent=([^;]*)(;|$)/
+      /(^|;) ?rtu_ljk_cookie_consent=([^;]*)(;|$)/
     );
     setHasConsent(!!consent);
     if (!consent) setOpen(true);
@@ -50,7 +50,7 @@ export default function CookieConsentModal() {
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
   const setCookie = (value: string) => {
-    document.cookie = `liepajas_jurniecibas_koledza_cookie_consent=${value}; path=/; max-age=31536000`;
+    document.cookie = `rtu_ljk_cookie_consent=${value}; path=/; max-age=31536000`;
     setHasConsent(true);
   };
 

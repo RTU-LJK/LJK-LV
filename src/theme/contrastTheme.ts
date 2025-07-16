@@ -21,6 +21,8 @@ export interface ContrastStyles {
   bg2?: string;
   info?: string;
   element?: string;
+  cardHover?: string;
+  UznemsanaBg?: string;
 }
 
 export const CONTRAST_THEME: Record<string, ContrastStyles> = {
@@ -31,6 +33,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     hover: "#256250",
     bg2: "#F8F9FA",
 
+    UznemsanaBg: 'linear-gradient(90deg, #20396F 0%, #20396F 60%, #1C474E 100%)',
     bgOverlay: "rgba(0,0,0,0.4)",
     buttonBg: "rgba(255,255,255,0.4)",
     buttonBorder: "#1B6250",
@@ -43,7 +46,8 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#1B6250",
     highlight: "#1B6250",
     info: "#6C757D",
-    element: "#1B6250"
+    element: "#1B6250",
+    cardHover: "#1A685D",
   },
   "contrast-1": {
     bg: "#ffffff",
@@ -64,6 +68,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#ffffff",
     highlight: "#000000",
     element: "#CCCCCC",
+    UznemsanaBg: "#CCCCCC",
   },
   "contrast-2": {
     bg: "#000000",
@@ -84,6 +89,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#000000",
     highlight: "#ffffff",
     element:"#333333",
+    UznemsanaBg: "#333333",
   },
   "contrast-3": {
     bg: "#000000",
@@ -104,6 +110,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#000000",
     highlight: "#FFF86E",
     element:"#333216",
+    UznemsanaBg: "#333216",
   },
   "contrast-4": {
     bg: "#FFF86E",
@@ -124,5 +131,6 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#FFF86E",
     highlight: "#000000",
     element: "#CCC658",
+    UznemsanaBg: "#CCC658",
   },
 };

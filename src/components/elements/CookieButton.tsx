@@ -28,7 +28,7 @@ export default function CookieButton() {
   // Check for existing consent cookie
   useEffect(() => {
     const found = !!document.cookie.match(
-      /(^|;) ?liepajas_jurniecibas_koledza_cookie_consent=([^;]*)(;|$)/
+      /(^|;) ?rtu_ljk_cookie_consent=([^;]*)(;|$)/
     );
     setHasConsent(found);
   }, [open]);

@@ -17,21 +17,29 @@ import { ConsentProvider } from './state/ConsentContext'
 import StudentuProgrammasPage from './pages/StudentuProgrammasPage'
 import PecPamatskolasPage from './pages/PecPamatskolasPage'
 
+
 function GlobalClickHandler({ children }: { children: React.ReactNode }) {
-  const navigate = useNavigate()
-  const location = useLocation()
+  const navigate = useNavigate();
+  const location = useLocation();
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      if (a && a.getAttribute('href')?.startsWith('/') && a.getAttribute('href') !== location.pathname) {
-        e.preventDefault()
-        navigate(a.getAttribute('href')!)
+      if (e.defaultPrevented) return;
+      const anchor = (e.target as HTMLElement)
+        .closest("a[href]") as HTMLAnchorElement | null;
+      const href = anchor?.getAttribute("href");
+
+      if (anchor && href?.startsWith("/") && href !== location.pathname) {
+        e.preventDefault();
+        navigate(href);
       }
-    }
-    document.body.addEventListener('click', onClick)
-    return () => document.body.removeEventListener('click', onClick)
-  }, [navigate, location])
-  return <>{children}</>
+    };
+
+    document.body.addEventListener("click", onClick);
+    return () => document.body.removeEventListener("click", onClick);
+  }, [navigate, location]);
+
+  return <>{children}</>;
 }
 
 
@@ -56,6 +64,7 @@ export default function App() {
   }
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
 
+  
   return (
     <ConsentProvider>
     <div

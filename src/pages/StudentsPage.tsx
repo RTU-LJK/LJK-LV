@@ -25,8 +25,6 @@ export default function StudentsPage() {
   const navigate = useNavigate()
   const API = import.meta.env.VITE_API_URL
 
-  // 1) Prefetch helper: returns a Promise that always resolves after
-  //    storing JSON into localStorage.pageCache
   function prefetchPage(path: string): Promise<void> {
     const slug = path.split("/").pop()!
     return new Promise((resolve) => {

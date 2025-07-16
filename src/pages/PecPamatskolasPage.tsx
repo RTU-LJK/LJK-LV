@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTRAST_THEME } from "../theme/contrastTheme";
+import ContactForm from "../components/elements/ContactForm";
 
 const IMAGES = [
 	{
@@ -7,15 +8,17 @@ const IMAGES = [
 		title: "Kuģu vadītājs",
 		midImg: "/images/sture.png",
 		description:
-			"Šeit jūs iegūsiet zināšanas un attīstīsiet savas praktiskās prasmes, kas nepieciešamas kuģu vadītāja specialitātē. Lai gan pabeidzot mācības Rīgas Tehniskās universitātes Liepājas Jūrniecības koledžā, protams, nevar uzreiz iegūt kapteiņa kvalifikāciju, taču mācības tajā ieliek nopietnu pamatu profesionālajā ceļā uz šo sapni. Tālākais jau ir jūsu pašu – absolventu rokās, ar kādu neatlaidību jūs virzīsieties uz mērķi un turpināsiet mācīties, lai kļūtu par kapteini. "
-	},
+			"Šeit jūs iegūsiet zināšanas un attīstīsiet savas praktiskās prasmes, kas nepieciešamas kuģu vadītāja specialitātē. Lai gan pabeidzot mācības Rīgas Tehniskās universitātes Liepājas Jūrniecības koledžā, protams, nevar uzreiz iegūt kapteiņa kvalifikāciju, taču mācības tajā ieliek nopietnu pamatu profesionālajā ceļā uz šo sapni. Tālākais jau ir jūsu pašu – absolventu rokās, ar kādu neatlaidību jūs virzīsieties uz mērķi un turpināsiet mācīties, lai kļūtu par kapteini. ",
+		link: "https://registracija.ljk.lv/pilna_laika/pec-pamatskolas/kugu-vaditajs"
+		},
 	{
 		src: "/images/Davids.png",
 		title: "Kuģu mehāniķis",
 		midImg: "/images/dzenskruve.png",
 		description:
-			"Kuģa mehāniķis ir profesija, kas piemērota tehniski domājošiem cilvēkiem. Viņš nodrošina dažādu kuģa iekārtu un mehānismu, to skaitā dzinēja, kas ir kuģa sirds, nepārtrauktu darbību un rūpējas par to uzturēšanu tehniskā kārtībā. Ja rodas kuģa tehniskā aprīkojuma darbības traucējumi, kuģa mehāniķa uzdevums ir noskaidrot bojājuma cēloni un veikt nepieciešamo remontu. Šis darbs prasa izpratni par kuģa iekārtu un mehānismu tehniskajiem procesiem un to savstarpējo mijiedarbību. "
-	}
+			"Kuģa mehāniķis ir profesija, kas piemērota tehniski domājošiem cilvēkiem. Viņš nodrošina dažādu kuģa iekārtu un mehānismu, to skaitā dzinēja, kas ir kuģa sirds, nepārtrauktu darbību un rūpējas par to uzturēšanu tehniskā kārtībā. Ja rodas kuģa tehniskā aprīkojuma darbības traucējumi, kuģa mehāniķa uzdevums ir noskaidrot bojājuma cēloni un veikt nepieciešamo remontu. Šis darbs prasa izpratni par kuģa iekārtu un mehānismu tehniskajiem procesiem un to savstarpējo mijiedarbību. ",
+		link: "https://registracija.ljk.lv/pilna_laika/pec-pamatskolas/kugu-mehanikis"
+		}
 ];
 
 export default function PecPamatskolasPage() {
@@ -44,9 +47,9 @@ export default function PecPamatskolasPage() {
 				minHeight: "100vh"
 			}}
 		>
-			<div className="max-w-screen-md mx-auto py-16 flex flex-col items-center">
+			<div className="mx-auto py-16 flex flex-col items-center max-w-screen-lg md:max-w-screen-xl lg:max-w-6xl xl:max-w-7xl">
 				<h1
-					className="text-3xl md:text-4xl font-bold text-center mb-12"
+					className="text-3xl md:text-4xl font-bold text-center mt-3 mb-8"
 					style={{ color: styles.text }}
 				>
 					Studiju programmas
@@ -57,7 +60,7 @@ export default function PecPamatskolasPage() {
 							<img
 								src={img.src}
 								alt={img.title}
-								className="w-full h-120 object-cover rounded mb-3"
+								className="w-70 h-90 object-cover rounded mb-3"
 								style={{ background: styles.bg }}
 							/>
 							<div
@@ -80,7 +83,7 @@ export default function PecPamatskolasPage() {
 								<p>{img.description}</p>
 							</div>
 							<a
-								href="https://registracija.ljk.lv"
+								href={img.link}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="mt-auto px-6 py-2 rounded font-medium transition-colors duration-200 shadow text-center transition hover:opacity-90 hover:scale-105"
@@ -89,7 +92,7 @@ export default function PecPamatskolasPage() {
 									color: styles.buttonText,
 									border: `1px solid ${styles.buttonBorder}`,
 									display: "block",
-									width: "100%"
+									width: "55%"
 								}}
 							>
 								Esmu gatavs pieteikties
@@ -99,14 +102,14 @@ export default function PecPamatskolasPage() {
 				</div>
 			</div>
 
-			<section style={{ background: styles.bg2, width: '100%', padding: '3rem 0' }}>
+			<section style={{ background: styles.UznemsanaBg, width: '100%', padding: '3rem 0' }}>
 				<div className="mx-auto px-4 max-w-screen-md md:max-w-screen-lg xl:max-w-screen-xl">
-					<h2 className="text-2xl md:text-4xl font-bold text-center mb-16" style={{ color: styles.text }}>
+					<h2 className="text-2xl md:text-5xl font-bold text-center mb-18" style={{ color: styles.buttonText }}>
 						Kāpēc mācīties tieši pie mums?
 					</h2>
 					{/* Row 1: Text left, image right */}
 					<div className="flex flex-col md:flex-row items-center mb-14 gap-8">
-						<div className="md:w-1/2 w-full text-2xl" style={{ color: styles.text }}>
+						<div className="md:w-1/2 w-full text-4xl" style={{ color: styles.buttonText }}>
 							Mūsu skolotāji – jūrniecības profesionāļi.
 						</div>
 						<div className="md:w-1/2 w-full flex justify-center">
@@ -122,13 +125,13 @@ export default function PecPamatskolasPage() {
 								<img src="/images/KMacities-2.jpg" alt="Kāpēc 2" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
 							</div>
 						</div>
-						<div className="md:w-1/2 w-full text-2xl order-1 md:order-2" style={{ color: styles.text }}>
+						<div className="md:w-1/2 w-full text-4xl order-1 md:order-2" style={{ color: styles.buttonText }}>
 							Modernas mācību telpas un aprīkojums.
 						</div>
 					</div>
 					{/* Row 3: Text left, image right */}
 					<div className="flex flex-col md:flex-row items-center gap-8">
-						<div className="md:w-1/2 w-full text-2xl" style={{ color: styles.text }}>
+						<div className="md:w-1/2 w-full text-4xl" style={{ color: styles.buttonText }}>
 							Praktiskas apmācības uz vietas un uz kuģiem.
 						</div>
 						<div className="md:w-1/2 w-full flex justify-center ">
@@ -139,6 +142,7 @@ export default function PecPamatskolasPage() {
 					</div>
 				</div>
 			</section>
+			<ContactForm />
 			<style>
 				{`
 				@keyframes float {

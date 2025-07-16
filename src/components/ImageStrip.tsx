@@ -26,7 +26,7 @@ export default function ImageStrip({ items }: Props) {
   const [containerHeight, setContainerHeight] = useState<string>("80vh");
 
   const timerRef = useRef<number | null>(null);
-  const [loaded, setLoaded] = useState<boolean>(false);
+  const [, setLoaded] = useState<boolean>(false);
 
   // Auto-rotate timer
   const resetTimer = () => {
@@ -72,7 +72,6 @@ export default function ImageStrip({ items }: Props) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Update container height based on header, banner, and bottom nav
   useLayoutEffect(() => {
     const updateHeight = () => {
       const headerEl = document.querySelector("header");
@@ -87,13 +86,11 @@ export default function ImageStrip({ items }: Props) {
       );
     };
 
-    // 1) Initial measurement
     updateHeight();
 
-    // 2) Re-measure on window resize
     window.addEventListener("resize", updateHeight);
 
-    // 3) Observe header/banner size changes
+
     const bannerEl = document.querySelector(".banner");
     const headerEl = document.querySelector("header");
     const ro = new ResizeObserver(updateHeight);
@@ -149,23 +146,27 @@ export default function ImageStrip({ items }: Props) {
       }}
     >
       {/* Overlay image for smooth loading */}
-      <img
-        src={current.image}
-        loading="eager"
-        alt={current.title}
-        onLoad={() => setLoaded(true)}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      {items.map((slide, i) => (
+        <img
+          key={slide.slug}
+          src={slide.image}
+          alt={slide.title}
+          loading="eager"
+          className={`
+            absolute inset-0 w-full h-full object-cover
+            transition-opacity duration-700 ease-in-out
+            ${i === index ? "opacity-100" : "opacity-0"}
+          `}
+        />
+      ))}
 
-      {/* Dark overlay */}
+      {/* Dark overlay, now click-through */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{ backgroundColor: styles.bgOverlay }}
       />
 
-      {/* Navigation arrows */}
+      {/* Arrows (now clickable) */}
       {items.length > 1 && (
         <>
           <button
@@ -173,31 +174,26 @@ export default function ImageStrip({ items }: Props) {
               resetTimer();
               setIndex((i) => (i - 1 + items.length) % items.length);
             }}
-            className="absolute top-1/2 left-4 transform -translate-y-1/2 p-2 rounded-full cursor-pointer hover:opacity-70"
+            className="absolute top-1/2 left-4 transform -translate-y-1/2 p-2 rounded-full cursor-pointer hover:opacity-70 z-10"
             style={{
               backgroundColor: styles.buttonBg,
               border: `1px solid ${styles.textOutline}`,
               color: styles.buttonText,
-              pointerEvents: "auto",
-              zIndex: "20"
             }}
             aria-label="Previous Slide"
           >
             <ChevronLeft />
           </button>
-
           <button
             onClick={() => {
               resetTimer();
               setIndex((i) => (i + 1) % items.length);
             }}
-            className="absolute top-1/2 right-4 transform -translate-y-1/2 p-2 rounded-full cursor-pointer hover:opacity-70"
+            className="absolute top-1/2 right-4 transform -translate-y-1/2 p-2 rounded-full cursor-pointer hover:opacity-70 z-10"
             style={{
               backgroundColor: styles.buttonBg,
               border: `1px solid ${styles.textOutline}`,
               color: styles.buttonText,
-              pointerEvents: "auto",
-              zIndex: "20"
             }}
             aria-label="Next Slide"
           >
