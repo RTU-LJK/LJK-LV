@@ -3,6 +3,7 @@ import { CONTRAST_THEME } from "../theme/contrastTheme";
 import { FAQ } from "../components/elements/FAQ";
 import { FAQItem } from "../components/elements/FAQItem";
 import LocationMap from "../components/elements/LocationMap";
+import ContactForm from "../components/elements/ContactForm";
 
 interface Card {
   to: string;
@@ -61,6 +62,7 @@ export default function UznemsanaPage() {
   );
 
   return (
+    
     <section style={{ background: styles.UznemsanaBg, color: styles.buttonText }}>
       <div className="px-8 py-12 max-w-screen-xl mx-auto pb-20 ">
         <h1 className="text-4xl font-bold mb-4 text-center mt-8">
@@ -76,8 +78,6 @@ export default function UznemsanaPage() {
 
         {renderCards(bottomCards, "sm:grid-cols-4")}
       </div>
-
-      <LocationMap />
       <div style={{ backgroundColor: styles.bg, color: styles.text }}>
       <FAQ>
         <FAQItem question="Jautājums 1" answer="Atbilde 1" />
@@ -93,8 +93,10 @@ export default function UznemsanaPage() {
         />
         <FAQItem question="Jautājums 3" answer="Atbilde 3" />
       </FAQ>
+       <LocationMap />
+       <ContactForm/>
       </div>
+
     </section>
-    
   );
 }
