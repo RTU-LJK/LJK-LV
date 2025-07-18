@@ -124,11 +124,11 @@ export default function UznemsanaPage() {
             ar apmācību latviešu valodā vai pēc profesionālās <strong>vidējās izglītības</strong> programmas.</p><br/> 
             <p>Tiesības studēt <strong>pilna laika </strong>studiju programmās ir pēc <strong>vispārējās vidējās un profesionālās vidējās izglītības</strong>, kā arī ārzemniekam ar dokumentu, kas
             apliecina Latvijā atzītas studiju programmas prasības un ir atbilstoša iepriekšējā izglītība  jāveic procedūra Akadēmiskās informācijas centrā (AIC), un kuri pietiekami labi prot valsts valodu.</p><br/>
-            <p>Tiesības studēt RTU LJK nepilna laika studijās:<br/>
+            <p>Tiesības studēt RTU LJK <strong>nepilna laika</strong> studijās:<br/>
             kuģu mehāniķu nepilna laika studiju programmās tiek uzņemtas personas: 
-            ar profesionālo vidējo jūrniecības izglītību (jūrskolu absolventi) vai ar vidējo izglītību un sardzes vai kvalificēta sardzes motorista profesionālo - kvalifikāciju un ar 12 mēnešu jūras cenzu;</p><br/>
+            ar profesionālo vidējo jūrniecības izglītību (jūrskolu absolventi) vai ar vidējo izglītību un sardzes vai kvalificēta sardzes motorista profesionālo - <strong>kvalifikāciju un ar 12 mēnešu jūras cenzu;</strong></p><br/>
             kuģu vadītāju nepilna laika studiju programmās tiek uzņemtas personas: 
-            ar profesionālo vidējo jūrniecības izglītību (jūrskolu absolventi) vai ar vidējo izglītību un sardzes vai kvalificēta sardzes matroža profesionālo - kvalifikāciju un ar 12 mēnešu jūras cenzu;
+            ar profesionālo vidējo jūrniecības izglītību (jūrskolu absolventi) vai ar vidējo izglītību un sardzes vai kvalificēta sardzes matroža profesionālo - <strong>kvalifikāciju un ar 12 mēnešu jūras cenzu;</strong>
             </>
           }
         />
