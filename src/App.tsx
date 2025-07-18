@@ -15,7 +15,8 @@ import ParKoledzuAktualitatesPage from './pages/ParKoledzuAktualitatesPage'
 import PieklustamibaPage from './pages/PieklustamibaPage'
 import { ConsentProvider } from './state/ConsentContext'
 import StudentuProgrammasPage from './pages/StudentuProgrammasPage'
-import PecPamatskolasPage from './pages/PecPamatskolasPage'
+import SpecialtyPage from './pages/SpecialtyPage'
+import LandingView from './pages/LandingView'
 
 
 function GlobalClickHandler({ children }: { children: React.ReactNode }) {
@@ -92,7 +93,8 @@ export default function App() {
                   <Route path="/par-koledzu/aktualitates" element={<ParKoledzuAktualitatesPage />} />
                   <Route path="/studentiem/programmas" element={<StudentuProgrammasPage />} />
                   <Route path="/pieklustamiba" element={<PieklustamibaPage />} />
-                  <Route path="/uznemsana/pec-pamatskolas" element={<PecPamatskolasPage />} />
+                  <Route path="/uznemsana/pec-pamatskolas" element={<LandingView />}/>  
+                  <Route path="/uznemsana/:levelSlug/:category" element={<SpecialtyPage />} />
                   <Route element={<PageShellLayout />}>
                   <Route path="studentiem/:slug" element={<PageContent />} />
                   <Route path="par-koledzu/:slug" element={<PageContent />} />

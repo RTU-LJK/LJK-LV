@@ -5,19 +5,16 @@ import { Link } from "react-router-dom";
 const CARDS = [
   {
     title: "Kuģu vadītājs",
-    description: "Īss apraksts ...",
     img: "/images/sture.png",
     to: "/studentiem/programmas/jurnieciba"
   },
   {
     title: "Kuģu mehāniķis",
-    description: "Īss apraksts ...",
     img: "/images/dzenskruve.png",
     to: "/studentiem/programmas/logistika"
   },
   {
     title: "Loģistikas speciālists",
-    description: "Īss apraksts ...",
     img: "/images/enkurs.png",
     to: "/studentiem/programmas/inzenierzinatnes"
   }
@@ -39,7 +36,7 @@ export default function StudentuProgrammasPage() {
   return (
     <section style={{ background: styles.bg, color: styles.text, minHeight: "80vh" }}>
       <div className="max-w-screen-lg mx-auto px-4 py-16">
-        <h1 className="text-3xl md:text-4xl font-bold text-center mt-12 mb-16" style={{ color: styles.text }}>
+        <h1 className="text-3xl md:text-4xl font-bold text-center  mb-16" style={{ color: styles.text }}>
           Studiju programmu apraksti
         </h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -61,8 +58,8 @@ export default function StudentuProgrammasPage() {
                 className="w-full h-full object-cover rounded mb-6"
                 style={{background: styles.bg2 }}
               />
-              <h2 className="text-xl font-semibold mb-2 text-center" style={{ color: styles.text }}>{card.title}</h2>
-              <p className="text-base text-center mb-6" style={{ color: styles.info }}>{card.description}</p>
+              <h2 className="text-2xl font-semibold mb-2 text-center" style={{ color: styles.text }}>{card.title}</h2>
+              <p className="text-base text-center mb-6" style={{ color: styles.info }}></p>
               <span
                 className="mt-auto inline-block px-6 py-2 rounded font-medium transition-colors duration-200"
                 style={{

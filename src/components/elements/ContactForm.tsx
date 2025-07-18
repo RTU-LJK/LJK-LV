@@ -41,7 +41,7 @@ export default function ContactForm() {
       <div className="mx-auto px-4 max-w-screen-md md:max-w-screen-lg xl:max-w-screen-xl">
         <div className="flex flex-col md:flex-row justify-between items-start mb-8">
           <h2 className="text-2xl md:text-3xl font-bold">
-            Uzdodiet Jautājumu
+            Saziņai
           </h2>
           <div className="mt-4 md:mt-0 text-right">
             <p className="text-sm">vai Zvaniet mums</p>

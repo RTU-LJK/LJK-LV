@@ -38,7 +38,7 @@ export function FAQItem({ question, answer }: FAQItemProps) {
     >
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left px-4 py-3 flex justify-between items-center cursor-pointer focus:outline-none"
+        className="w-full text-left px-5 py-3 flex justify-between items-center cursor-pointer focus:outline-none"
         style={{
           backgroundColor: styles.element,
           color: styles.buttonText,
