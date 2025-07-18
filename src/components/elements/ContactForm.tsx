@@ -46,11 +46,11 @@ export default function ContactForm() {
           <div className="mt-4 md:mt-0 text-right">
             <p className="text-sm">vai Zvaniet mums</p>
             <a
-              href="tel:+37163424880"
+              href="tel:+37129130491"
               className="inline-block mt-1 text-lg font-medium"
               style={{ color: styles.element }}
             >
-              +371 634 24880 
+              +371 29130491 
             </a>
           </div>
         </div>

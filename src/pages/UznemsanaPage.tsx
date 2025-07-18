@@ -78,7 +78,8 @@ export default function UznemsanaPage() {
 
         {renderCards(bottomCards, "sm:grid-cols-4")}
       </div>
-      
+      <LocationMap />
+      <div style={{ backgroundColor: styles.bg2}}>
       <FAQ>
         <FAQItem question="Ko darīt, ja nav kārtoti centralizētie eksāmeni matemātikā, latviešu valodā un/vai angļu valodā?"
             
@@ -170,8 +171,8 @@ export default function UznemsanaPage() {
             var par vairākiem mēnešiem uz priekšu, bet tas nemaina studiju maksu."
         />
       </FAQ>
+      </div>
       
-      <LocationMap />
        <ContactForm/>
     </section>
   );
