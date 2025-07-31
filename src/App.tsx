@@ -4,7 +4,6 @@ import {
   createBrowserRouter,
   RouterProvider,
   type RouteObject,
-  useNavigate,
 } from 'react-router-dom'
 import { ConsentProvider } from './state/ConsentContext'
 import Layout from './components/Layout'
