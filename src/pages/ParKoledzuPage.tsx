@@ -13,7 +13,7 @@ const cards: Card[] = [
   { to: "/par-koledzu/dokumenti",title: "Dokumenti",  img: "/images/kartinas/dokumenti.jpg" },
   { to: "/par-koledzu/erasmus",         title: "Erasmus +",         img: "/images/kartinas/Erasmus.jpg" },
   { to: "/par-koledzu/sadarbiba",         title: "Konferences",          img: "/images/kartinas/konferences.jpg" },
-  { to: "/par-koledzu/aptaujas",         title: "Projekti",          img: "/images/kartinas/projekti.jpg" },
+  { to: "/par-koledzu/projekti",         title: "Projekti",          img: "/images/kartinas/projekti.jpg" },
   { to: "/par-koledzu/privatuma-politika",         title: "Privātuma politika",          img: "/images/kartinas/privatuma-politika.jpg" },
   { to: "/par-koledzu/sikdatnu-politika",         title: "Sīkdatņu politika",          img: "/images/kartinas/sikdatnu-politika.png" },
   { to: "/par-koledzu/cenradis",         title: "Cenrādis",          img: "/images/kartinas/cenradis.jpg" },

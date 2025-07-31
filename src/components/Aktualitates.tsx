@@ -393,8 +393,8 @@ export default function Aktualitates() {
       {/* footer buttons */}
       <div className="max-w-screen-xl mx-auto pt-24 px-4 grid sm:grid-cols-3 gap-8">
         <LjkButton label="UZŅEMŠANAS NOTEIKUMI" href="/uznemsanas-noteikumi" size="lg" />
-        <LjkButton label="UZŅEMŠANAS ANKETA" href="/uznemsanas-anketa" size="lg" />
-        <LjkButton label="SAZINIES AR MUMS" href="/sazinies-ar-mums" size="lg" />
+        <LjkButton label="UZŅEMŠANAS ANKETA" href="https://registracija.ljk.lv/" size="lg" />
+        <LjkButton label="SAZINIES AR MUMS" href="/kontakti" size="lg" />
       </div>
     </section>
   );

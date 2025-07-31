@@ -149,7 +149,7 @@ export default function ArticlePage() {
     return (
       <div
         style={{
-          minHeight: "60vh",
+          minHeight: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -189,14 +189,12 @@ export default function ArticlePage() {
     );
   }
 
-  // dedupe categories so they never render twice
   const uniqueCategories = Array.from(
     new Map(article.categories.map(cat => [cat.id, cat])).values()
   );
 
   return (
     <>
-      {/* sticky top bar */}
       <div
         style={{
           position: "sticky",
@@ -208,7 +206,7 @@ export default function ArticlePage() {
         }}
       >
         <div
-          className="px-6 max-w-[1100px] mx-auto py-3 text-left font-bold uppercase text-md"
+          className="px-16 max-w-[1100px] mx-auto py-3 text-left font-bold uppercase text-md"
           style={{ backgroundColor: styles.element, color: styles.buttonText }}
         >
           Aktualitātes
@@ -237,13 +235,12 @@ export default function ArticlePage() {
                 <div className="flex justify-end mb-8">
                   <div className="flex items-center space-x-2 text-sm">
                     {uniqueCategories[0] && (
-                      <Link
-                        to={`/aktualitates/kategorija/${uniqueCategories[0].slug}`}
-                        className="font-medium underline"
+                      <p
+                        className="font-medium"
                         style={{ color: styles.highlight }}
                       >
                         {uniqueCategories[0].name}
-                      </Link>
+                      </p>
                     )}
                     {article.published_from && (
                       <>
@@ -392,3 +389,4 @@ export default function ArticlePage() {
     </>
   );
 }
+

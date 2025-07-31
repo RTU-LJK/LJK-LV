@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CONTRAST_THEME } from "../theme/contrastTheme";
 import { FAQ } from "../components/elements/FAQ";
 import { FAQItem } from "../components/elements/FAQItem";
@@ -8,28 +8,30 @@ import ContactForm from "../components/elements/ContactForm";
 interface Card {
   to: string;
   title: string;
-  img: string;
+  img?: string;
 }
 
-// Top row cards
+// Top row cards (with images)
 const topCards: Card[] = [
   { to: "/uznemsana/pec-pamatskolas", title: "Vēlos mācīties Jūrskolā pēc 9. klases", img: "/images/kartinas/pec-pamatskolas.png" },
-  { to: "/studentiem/konsultacijas",       title: "Pēc 12. klases",                                img: "/images/konsultacijas.jpg" },
-  { to: "/studentiem/nodarbibu-grafiki",   title: "Pēc jūrskolas",                                 img: "/images/grafiki.jpg" },
+  { to: "/uznemsana/pec-vidusskolas", title: "Vēlos mācīties Koledžā pēc 12. klases", img: "/images/" },
+  { to: "/uznemsana/pec-jurskolas", title: "Vēlos mācīties Koledžā pēc jūrskolas", img: "/images/grafiki.jpg" },
 ];
 
-// Bottom row cards
+// Bottom row items transformed into buttons
 const bottomCards: Card[] = [
-  { to: "/uznemsana/uznemsanas-noteikumi", title: "Noteikumi",         img: "/images/dokumenti.jpg" },
-  { to: "/studentiem/aptaujas",            title: "Medicīniskā komisija", img: "/images/aptaujas.jpg" },
-  { to: "/uznemsana/rezultati",            title: "Rezultāti",           img: "/images/aptaujas.jpg" },
-  { to: "/studentiem/aptaujas",            title: "Dokumenti",           img: "/images/kartinas/dokumenti.jpg" },
+  { to: "/uznemsanas-noteikumi", title: "Noteikumi" },
+  { to: "/studentiem/aptaujas", title: "Medicīniskā komisija" },
+  { to: "/uznemsana/rezultati", title: "Rezultāti" },
+  { to: "/studentiem/aptaujas", title: "Dokumenti" },
 ];
 
 export default function UznemsanaPage() {
+  const navigate = useNavigate();
   const contrast = document.documentElement.getAttribute("data-contrast") || "default";
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default; 
+  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
+  // Render top cards with images
   const renderCards = (cards: Card[], colsClass: string) => (
     <div className={`grid grid-cols-1 ${colsClass} gap-8`}>
       {cards.map(({ to, title, img }) => (
@@ -38,15 +40,11 @@ export default function UznemsanaPage() {
           to={to}
           className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
           style={{
-            backgroundColor: "transparent",            // initial background
-            transition: "background-color 0.2s",    // smooth transition
+            backgroundColor: "transparent",
+            transition: "background-color 0.2s",
           }}
-          onMouseEnter={e => {
-            e.currentTarget.style.backgroundColor = styles.cardHover!;
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.backgroundColor = "transparent"!;
-          }}
+          onMouseEnter={e => { e.currentTarget.style.backgroundColor = styles.cardHover!; }}
+          onMouseLeave={e => { e.currentTarget.style.backgroundColor = "transparent"; }}
         >
           <div className="h-68 w-full overflow-hidden">
             <img src={img} alt={title} className="w-full h-full object-cover" />
@@ -61,11 +59,34 @@ export default function UznemsanaPage() {
     </div>
   );
 
+  // Render bottom items as buttons
+  const renderButtons = (cards: Card[]) => (
+    <div className="grid grid-cols-1 sm:grid-cols-4 gap-8 pt-3 mb-5">
+      {cards.map(({ to, title }) => (
+        <button
+          key={to + title}
+          onClick={() => navigate(to)}
+          className="w-full py-4 px-3 rounded transition-colors duration-200 font-semibold"
+          style={{
+            backgroundColor: styles.element,
+            color: styles.buttonText,
+            border: 'none',
+            cursor: 'pointer',
+            transition: 'background-color 0.2s'
+          }}
+          onMouseEnter={e => { e.currentTarget.style.backgroundColor = styles.cardHover!; }}
+          onMouseLeave={e => { e.currentTarget.style.backgroundColor = styles.element!; }}
+        >
+          {title}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    
     <section style={{ background: styles.bg, color: styles.text }}>
-      <div className="px-8 py-12 max-w-screen-xl mx-auto pb-20 ">
-        <h1 className="text-4xl font-bold mb-4 text-center ">
+      <div className="px-8 py-17 max-w-screen-xl mx-auto">
+        <h1 className="text-4xl font-bold mb-4 text-center">
           RTU Liepājas Jūrniecības koledžas Uzņemšana
         </h1>
         <h2 className="text-xl text-center mb-12">
@@ -76,11 +97,13 @@ export default function UznemsanaPage() {
 
         <div className="my-14" />
 
-        {renderCards(bottomCards, "sm:grid-cols-4")}
+        {renderButtons(bottomCards)}
       </div>
+
       <LocationMap />
-      <div style={{ backgroundColor: styles.bg2}}>
-      <FAQ>
+
+      <div style={{ backgroundColor: styles.bg2 }}>
+        <FAQ>
         <FAQItem question="Ko darīt, ja nav kārtoti centralizētie eksāmeni matemātikā, latviešu valodā un/vai angļu valodā?"
             
         answer={
@@ -92,8 +115,7 @@ export default function UznemsanaPage() {
           }
         />
         <FAQItem
-          question="Ja ir apgūta kāda cita augstākās izglītības programma (bakalaura studijas, īsā
-          cikla vai pirmā līmeņa augstākā u.c.), vai būs vēlreiz jāapgūst studiju kursi, kuri jau ir pabeigti iepriekš ?"
+          question="Ja ir apgūta kāda cita augstākās izglītības programma, vai būs vēlreiz jāapgūst studiju kursi, kuri jau ir pabeigti iepriekš ?"
           answer={
             <>
             Ja apgūtie programmas studiju kursi sakrīt, uzrakstot iesniegumu atzīšanas komisijai un
@@ -106,7 +128,7 @@ export default function UznemsanaPage() {
         />
         <FAQItem question="Cik programmās drīkst iesniegt dokumentus?" answer="Uzņemšanā pieteikumā drīkst iesniegt dokumentus tikai uz vienu studiju programmu." />
         <FAQItem
-          question="Kam ir tiesības studēt RTU Liepājas Jūrniecības koledžā?"
+          question="Kam ir tiesības studēt RTU LJK?"
           answer={
             <>
           Tiesības studēt RTU LJK ir vienādas Latvijas pilsonim, Latvijas nepilsonim, Eiropas

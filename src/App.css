@@ -1,9 +1,5 @@
 @import "tailwindcss";
 
-/* ============
-   Kontrasta režīmi
-   ============ */
-
 /* Default režīms (bez kontrasta) */
 :root:not([data-contrast]),
 [data-contrast="default"] {

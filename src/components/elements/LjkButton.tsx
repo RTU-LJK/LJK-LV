@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTRAST_THEME } from "../../theme/contrastTheme";
+import { Link } from "react-router-dom";
 
 interface LjkButtonProps {
   label: string;
@@ -39,27 +40,28 @@ export default function LjkButton({
 
   const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
-  // Default = filled green, contrast = outlined
-  const backgroundColor =
-    contrast === "default" ? styles.linkBg : "transparent";
-  const borderColor =
-    contrast === "default" ? styles.linkBg : styles.text;
-  const color = contrast === "default" ? styles.linkText : styles.text;
+  const commonClasses = `
+    ${sizeMap[size]} rounded text-center font-medium
+    transition transform hover:scale-105 ${className}
+  `.trim();
 
-  return (
-    <a
-      href={href}
-      className={`
-        ${sizeMap[size]} rounded text-center font-medium
-        transition transform hover:scale-105 ${className}
-      `}
-      style={{
-        backgroundColor,
-        border: `1px solid ${borderColor}`,
-        color,
-      }}
-    >
+  const style = {
+    backgroundColor: contrast === "default" ? styles.linkBg : "transparent",
+    border: `1px solid ${
+      contrast === "default" ? styles.linkBg : styles.text
+    }`,
+    color: contrast === "default" ? styles.linkText : styles.text,
+  };
+
+  const isExternal = href.startsWith("http");
+
+  return isExternal ? (
+    <a href={href} className={commonClasses} style={style}>
       {label}
     </a>
+  ) : (
+    <Link to={href} className={commonClasses} style={style}>
+      {label}
+    </Link>
   );
 }

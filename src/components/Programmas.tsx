@@ -1,42 +1,39 @@
-import { ArrowRight } from "lucide-react";
-import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+// src/components/Programmas.tsx
+import { ArrowRight } from "lucide-react"
+import { useState, useEffect } from "react"
+import { CONTRAST_THEME } from "../theme/contrastTheme"
+// import the JSON directly instead of fetching
+import programmasData from "../data/programmas.json"
 
 interface Programma {
-  title: string;
-  description: string;
-  image: string;
-  href: string;
+  title: string
+  description: string
+  image: string
+  href: string
 }
 
 export default function Programmas() {
-  const [programmas, setProgrammas] = useState<Programma[]>([]);
+  // use the imported JSON
+  const programmas: Programma[] = programmasData
+
+  // contrast‐mode logic remains the same
   const [contrast, setContrast] = useState<string>(
     document.documentElement.getAttribute("data-contrast") || "default"
-  );
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  )
+  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
 
-  // Listen for contrast attribute changes
   useEffect(() => {
     const observer = new MutationObserver(() => {
       setContrast(
         document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
+      )
+    })
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  // Fetch programmas data
-  useEffect(() => {
-    fetch("/data/programmas.json")
-      .then((res) => res.json())
-      .then(setProgrammas)
-      .catch((err) => console.error("Neizdevās ielādēt programmas:", err));
-  }, []);
+    })
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section
@@ -84,5 +81,5 @@ export default function Programmas() {
         ))}
       </div>
     </section>
-  );
+  )
 }

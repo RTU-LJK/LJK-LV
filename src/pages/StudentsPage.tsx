@@ -9,8 +9,8 @@ interface Card {
 }
 
 const topCards: Card[] = [
-  { to: "", title: "Nodarbību grafiki", img: "/images/kartinas/" },
-  { to: "/studentiem/konsultaciju-laiki", title: "Konsultācijas", img: "/images/kartinas/" },
+  { to: "/studentiem/nodarbibu-grafiki", title: "Nodarbību grafiki", img: "/images/kartinas/nodarbibas.jpg" },
+  { to: "/studentiem/konsultaciju-laiki", title: "Konsultācijas", img: "/images/kartinas/konsultacijas.jpg" },
 ]
 
 const bottomCards: Card[] = [
@@ -55,35 +55,31 @@ export default function StudentsPage() {
         .finally(resolve)
     })
   }
-
-  // 2) Render grid, attaching both hover & click handlers
   const renderGrid = (cards: Card[], colsClass: string) => (
-    <div className={`grid grid-cols-1 ${colsClass} gap-8`}>
-      {cards.map(({ to, title, img }) => (
-        <Link
-          key={to}
-          to={to}
-          className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
-          style={{ backgroundColor: styles.bg2 }}
-          onMouseEnter={() => prefetchPage(to)}
-          onClick={e => {
-            e.preventDefault()
-            prefetchPage(to).then(() => navigate(to))
-          }}
-        >
-          <div className="h-40 w-full overflow-hidden">
-            <img src={img} alt={title} className="w-full h-full object-cover" />
-          </div>
-          <div className="p-4 text-center" style={{ backgroundColor: styles.element }}>
-            <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
-              {title}
-            </h2>
-          </div>
-        </Link>
-      ))}
-    </div>
-  )
-
+  <div className={`grid grid-cols-1 ${colsClass} gap-8`}>
+    {cards.map(({ to, title, img }) => (
+      <Link
+        key={to}
+        to={to}
+        className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
+        style={{ backgroundColor: styles.bg2 }}
+        onClick={e => {
+          e.preventDefault()
+          prefetchPage(to).then(() => navigate(to))
+        }}
+      >
+        <div className="h-40 w-full overflow-hidden">
+          <img src={img} alt={title} className="w-full h-full object-cover" />
+        </div>
+        <div className="p-4 text-center" style={{ backgroundColor: styles.element }}>
+          <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
+            {title}
+          </h2>
+        </div>
+      </Link>
+    ))}
+  </div>
+)
   return (
     <section style={{ background: styles.bg, color: styles.text }}>
       <div className="px-8 py-12 max-w-[1100px] mx-auto pb-20">
