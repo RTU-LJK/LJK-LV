@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
 import { FAQ } from "../components/elements/FAQ";
 import { FAQItem } from "../components/elements/FAQItem";
 import LocationMap from "../components/elements/LocationMap";
 import ContactForm from "../components/elements/ContactForm";
+import { useContrast } from "../hooks/useContrast";
 
 interface Card {
   to: string;
@@ -15,7 +15,7 @@ interface Card {
 const topCards: Card[] = [
   { to: "/uznemsana/pec-pamatskolas", title: "Vēlos mācīties Jūrskolā pēc 9. klases", img: "/images/kartinas/pec-pamatskolas.png" },
   { to: "/uznemsana/pec-vidusskolas", title: "Vēlos mācīties Koledžā pēc 12. klases", img: "/images/" },
-  { to: "/uznemsana/pec-jurskolas", title: "Vēlos mācīties Koledžā pēc jūrskolas", img: "/images/grafiki.jpg" },
+  { to: "/uznemsana/pec-jurskolas", title: "Vēlos mācīties Koledžā pēc jūrskolas", img: "/images/kartinas/pec-jurskolas.png" },
 ];
 
 // Bottom row items transformed into buttons
@@ -28,8 +28,7 @@ const bottomCards: Card[] = [
 
 export default function UznemsanaPage() {
   const navigate = useNavigate();
-  const contrast = document.documentElement.getAttribute("data-contrast") || "default";
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   // Render top cards with images
   const renderCards = (cards: Card[], colsClass: string) => (

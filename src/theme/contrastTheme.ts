@@ -23,6 +23,8 @@ export interface ContrastStyles {
   element?: string;
   cardHover?: string;
   UznemsanaBg?: string;
+  ListMainTitle?: string;
+  ListSubTitle?: string; 
 }
 
 export const CONTRAST_THEME: Record<string, ContrastStyles> = {
@@ -48,6 +50,8 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     info: "#6C757D",
     element: "#1B6250",
     cardHover: "#1A685D",
+    ListMainTitle: "#99A1AF",
+    ListSubTitle: "#E5E7EB",
   },
   "contrast-1": {
     bg: "#ffffff",

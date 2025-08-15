@@ -1,25 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { useConsent } from "../../state/ConsentContext";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { CONTRAST_THEME } from "../../theme/contrastTheme";
+import { useContrast } from "../../hooks/useContrast";
 
 export default function CookieConsentModal() {
   const { open, setOpen } = useConsent();
   const [expanded, setExpanded] = useState(false);
-  const [contrast, setContrast] = useState("default");
+  const { styles } = useContrast();
   const [hasConsent, setHasConsent] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(document.documentElement.getAttribute("data-contrast") || "default");
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const consent = document.cookie.match(
@@ -47,7 +36,6 @@ export default function CookieConsentModal() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [open, hasConsent, setOpen]);
 
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
   const setCookie = (value: string) => {
     document.cookie = `rtu_ljk_cookie_consent=${value}; path=/; max-age=31536000`;

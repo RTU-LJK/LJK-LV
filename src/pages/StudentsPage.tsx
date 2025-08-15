@@ -1,6 +1,6 @@
 // src/pages/StudentsPage.tsx
 import { useNavigate, Link } from "react-router-dom"
-import { CONTRAST_THEME } from "../theme/contrastTheme"
+import { useContrast } from "../hooks/useContrast"
 
 interface Card {
   to: string
@@ -20,8 +20,7 @@ const bottomCards: Card[] = [
 ]
 
 export default function StudentsPage() {
-  const contrast = document.documentElement.getAttribute("data-contrast") || "default"
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
+  const { styles } = useContrast();
   const navigate = useNavigate()
   const API = import.meta.env.VITE_API_URL
 

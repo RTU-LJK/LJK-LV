@@ -1,10 +1,8 @@
 // src/pages/uznemsana/PecPamatskolasPage.tsx
-
-import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CONTRAST_THEME } from '../theme/contrastTheme'
 import ContactForm from '../components/elements/ContactForm'
 import KapecPieMums from '../components/elements/KapecPieMums'
+import { useContrast } from '../hooks/useContrast'
 
 interface ImageItem {
   src: string
@@ -37,22 +35,7 @@ const IMAGES: ImageItem[] = [
 ]
 
 const PecPamatskolasPage: React.FC = () => {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute('data-contrast') || 'default'
-  )
-
-  useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setContrast(document.documentElement.getAttribute('data-contrast') || 'default')
-    )
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-contrast'],
-    })
-    return () => observer.disconnect()
-  }, [])
-
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
+  const { styles } = useContrast();
 
   return (
     <>

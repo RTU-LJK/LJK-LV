@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../../theme/contrastTheme";
 import { Link } from "react-router-dom";
+import { useContrast } from "../../hooks/useContrast";
 
 interface LjkButtonProps {
   label: string;
@@ -21,24 +20,7 @@ export default function LjkButton({
   size = "md",
   className = "",
 }: LjkButtonProps) {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles, contrast } = useContrast();
 
   const commonClasses = `
     ${sizeMap[size]} rounded text-center font-medium
@@ -56,9 +38,9 @@ export default function LjkButton({
   const isExternal = href.startsWith("http");
 
   return isExternal ? (
-    <a href={href} className={commonClasses} style={style}>
+    <Link to={href} className={commonClasses} style={style}>
       {label}
-    </a>
+    </Link>
   ) : (
     <Link to={href} className={commonClasses} style={style}>
       {label}

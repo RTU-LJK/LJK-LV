@@ -1,27 +1,35 @@
+// src/pages/ParKoledzuPage.tsx
 import { Link } from "react-router-dom";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { useContrast } from "../hooks/useContrast";
 
-interface Card {
-  to: string;
-  title: string;
-  img: string;
-}
+// 1. Grab all files
+const images = import.meta.glob<string>(
+  "../assets/kartinasParMums/*.{jpg,png}",
+  { eager: true, import: "default" }
+);
 
-const cards: Card[] = [
-  { to: "/par-koledzu/par-mums",       title: "Par mums",        img: "/images/kartinas/par-mums.jpg" },
-  { to: "/par-koledzu/aktualitates",    title: "Aktualitātes",     img: "/images/kartinas/aktualitates.jpg" },
-  { to: "/par-koledzu/dokumenti",title: "Dokumenti",  img: "/images/kartinas/dokumenti.jpg" },
-  { to: "/par-koledzu/erasmus",         title: "Erasmus +",         img: "/images/kartinas/Erasmus.jpg" },
-  { to: "/par-koledzu/sadarbiba",         title: "Konferences",          img: "/images/kartinas/konferences.jpg" },
-  { to: "/par-koledzu/projekti",         title: "Projekti",          img: "/images/kartinas/projekti.jpg" },
-  { to: "/par-koledzu/privatuma-politika",         title: "Privātuma politika",          img: "/images/kartinas/privatuma-politika.jpg" },
-  { to: "/par-koledzu/sikdatnu-politika",         title: "Sīkdatņu politika",          img: "/images/kartinas/sikdatnu-politika.png" },
-  { to: "/par-koledzu/cenradis",         title: "Cenrādis",          img: "/images/kartinas/cenradis.jpg" },
-];
+// 2. Sort by filename (numeric prefixes will guide the order)
+const sortedEntries = Object.entries(images).sort(([pathA], [pathB]) => {
+  const nameA = pathA.split("/").pop()!; 
+  const nameB = pathB.split("/").pop()!; 
+  return nameA.localeCompare(nameB, undefined, { numeric: true });
+});
 
-export default function StudentsPage() {
-  const contrast = document.documentElement.getAttribute("data-contrast") || "default";
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+// 3. Map into cards, stripping off the numeric prefix for the title
+const cards = sortedEntries.map(([path, url]) => {
+  const filename = path.split("/").pop()!;            // e.g. "01-par-mums.jpg"
+  let rawName    = filename.replace(/\.(jpe?g|png)$/, ""); // "01-par-mums"
+  rawName        = rawName.replace(/^\d+[-_]/, "");   // remove leading "01-": "par-mums"
+  const title    = rawName
+    .split(/[-_]/)
+    .map(w => w[0].toUpperCase() + w.slice(1))
+    .join(" ");                                       // "Par Mums"
+  const to       = `/par-koledzu/${rawName}`;         // route slug
+  return { to, title, img: url };
+});
+
+export default function ParKoledzuPage() {
+  const { styles } = useContrast();
 
   return (
     <section style={{ background: styles.bg, color: styles.text }}>
@@ -32,11 +40,9 @@ export default function StudentsPage() {
             <Link
               key={to}
               to={to}
-              data-router-link
               className="block overflow-hidden shadow hover:shadow-lg transition-shadow duration-200"
               style={{ backgroundColor: styles.bg2 }}
             >
-              {/* attēla daļa */}
               <div className="h-40 w-full overflow-hidden">
                 <img
                   src={img}
@@ -44,10 +50,7 @@ export default function StudentsPage() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div
-                className="p-4 text-center"
-                style={{ backgroundColor: styles.element }}
-              >
+              <div className="p-4 text-center" style={{ backgroundColor: styles.element }}>
                 <h2 className="text-lg font-semibold" style={{ color: styles.buttonText }}>
                   {title}
                 </h2>

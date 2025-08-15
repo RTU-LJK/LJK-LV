@@ -1,10 +1,11 @@
 // src/pages/ArticlePage.tsx
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { CalendarDays } from "lucide-react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
 import { getArticleImageUrl } from "../utils/getArticleImageUrl";
 import { FacebookFeed } from "../components/FacebookFeed";
+import { useApi } from "../hooks/useApi"; // unified data layer
+import { useContrast } from "../hooks/useContrast";
 
 interface Category {
   id: number;
@@ -16,7 +17,7 @@ interface RelatedArticle {
   slug: string;
   title: string;
   image_url?: string | null;
-  published_from?: string;
+  published_from?: string | null; // <-- allow null
   categories: Category[];
 }
 
@@ -25,127 +26,140 @@ interface Article {
   title: string;
   content: string;
   excerpt?: string;
-  published_from?: string;
-  image?: string;
+  published_from?: string | null; // dd.mm.yyyy (display)
+  image?: string | null;
   coverImageUrl?: string | null;
   categories: Category[];
   category_ids?: number[];
 }
 
+// Helpers
+const parseDisplayDate = (raw: unknown): string | null => {
+  // Accept "dd.mm.yyyy", ISO, or { date: "..."} from backend
+  const value =
+    (typeof raw === "object" && raw && "date" in (raw as any)
+      ? (raw as any).date
+      : raw) ?? null;
+
+  if (!value || typeof value !== "string") return null;
+
+  if (/^\d{2}\.\d{2}\.\d{4}$/.test(value)) {
+    return value; // already formatted for display
+  }
+
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return null;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const da = String(d.getDate()).padStart(2, "0");
+  return `${da}.${m}.${y}`;
+};
+
+const truncateTitle = (title: string, maxChars = 100) => {
+  if (title.length <= maxChars) return title;
+  const substr = title.slice(0, maxChars);
+  const lastSpace = substr.lastIndexOf(" ");
+  return substr.slice(0, lastSpace > 0 ? lastSpace : maxChars) + "…";
+};
+
 export default function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [related, setRelated] = useState<RelatedArticle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const API_URL = import.meta.env.VITE_API_URL;
 
-  // contrast theme hookup
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
+    const { styles, contrast } = useContrast();
+
+  // 1) Fetch the single article by slug
+  const {
+    data: article,
+    isLoading: articleLoading,
+    error: articleError,
+  } = useApi<any, Article | null>(
+    ["article", slug],
+    slug ? `${import.meta.env.VITE_API_URL}/frontend-articles/${encodeURIComponent(slug)}` : "",
+    {
+      enabled: Boolean(slug),
+      select: (json): Article | null => {
+        if (!json) return null;
+        // backend returns a single resource object (detail)
+        const a: any = (json as any).data ?? json;
+
+        // Prefer provided cover URL; else turn image id into URL via helper
+        const imagesArr: string[] = Array.isArray(a.images) ? a.images : [];
+        const primaryRaw: string | null =
+          a.coverImageUrl ??
+          (a.image ? a.image : imagesArr.length ? imagesArr[0] : null);
+
+        return {
+          slug: a.slug ?? "",
+          title: a.title ?? "",
+          content: a.content ?? "",
+          excerpt: a.excerpt ?? "",
+          published_from: parseDisplayDate(
+            a.published_from ?? a.publishedAt ?? null
+          ),
+          image: a.image ?? null,
+          coverImageUrl: primaryRaw ? getArticleImageUrl(primaryRaw) : null,
+          categories: Array.isArray(a.categories) ? a.categories : [],
+          category_ids: Array.isArray(a.category_ids) ? a.category_ids : [],
+        };
+      },
+      staleTime: 60_000,
+    }
   );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      )
-    );
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
-  // helper to parse "DD.MM.YYYY" dates
-  const parseDate = (d: string) => {
-    const [day, month, year] = d.split(".");
-    return new Date(`${year}-${month}-${day}`);
-  };
+  // 2) Fetch list and derive "related" by category_ids (latest first, max 5)
+  const { data: related = [] } = useApi<{ data?: any[] }, RelatedArticle[]>(
+    ["articles", "related", slug ?? ""],
+    `/frontend-articles?fields=slug,title,image,images,image_url,categories,category_ids,published_from`,
+    {
+      enabled: Boolean(article?.category_ids?.length),
+      select: (json): RelatedArticle[] => {
+        const list: any[] = Array.isArray(json?.data) ? json!.data! : [];
+        const catIds = new Set(article?.category_ids ?? []);
+        const parseSortKey = (raw: any): number => {
+          const display = parseDisplayDate(raw);
+          if (!display) return 0;
+          const [da, mo, y] = display.split(".");
+          const d = new Date(`${y}-${mo}-${da}`);
+          return isNaN(d.getTime()) ? 0 : d.getTime();
+        };
 
-  // truncate title to maxChars, adding "…" at last word boundary
-  const truncateTitle = (title: string, maxChars = 100) => {
-    if (title.length <= maxChars) return title;
-    const substr = title.slice(0, maxChars);
-    const lastSpace = substr.lastIndexOf(" ");
-    return substr.slice(0, lastSpace > 0 ? lastSpace : maxChars) + "…";
-  };
-
-  // fetch the main article
-  useEffect(() => {
-    if (!slug) return;
-    setLoading(true);
-    fetch(`${API_URL}/frontend-articles`)
-      .then((res) => {
-        if (!res.ok) throw new Error(res.statusText);
-        return res.json();
-      })
-      .then((json: any) => {
-        const found = (json.data as any[]).find((a) => a.slug === slug);
-        if (!found) {
-          setError("Raksts nav atrasts.");
-          setArticle(null);
-          return;
-        }
-        setArticle({
-          slug:           found.slug,
-          title:          found.title,
-          content:        found.content,
-          excerpt:        found.excerpt,
-          published_from: found.published_from,
-          image:          found.image,
-          coverImageUrl:  found.coverImageUrl ?? (found.image ? getArticleImageUrl(found.image) : null),
-          categories:     found.categories ?? [],
-          category_ids:   found.category_ids ?? [],
-        });
-        setError(null);
-      })
-      .catch((e) => {
-        console.error(e);
-        setError("Rakstu neizdevās ielādēt.");
-        setArticle(null);
-      })
-      .finally(() => setLoading(false));
-  }, [slug, API_URL]);
-
-  // fetch related articles by category_ids (latest first, max 5)
-  useEffect(() => {
-    if (!article?.category_ids?.length) return;
-    fetch(`${API_URL}/frontend-articles`)
-      .then((res) => {
-        if (!res.ok) throw new Error(res.statusText);
-        return res.json();
-      })
-      .then((json: any) => {
-        const all = json.data as any[];
-        const items = all
-          .filter((it) => it.slug !== article.slug)
+        return list
+          .filter((it) => it.slug !== article?.slug)
           .filter((it) =>
-            (it.category_ids ?? []).some((cid: number) =>
-              article.category_ids!.includes(cid)
-            )
+            (it.category_ids ?? []).some((cid: number) => catIds.has(cid))
           )
-          .filter((it) => !!it.published_from)
-          .sort((a, b) => {
-            const da = parseDate(a.published_from!);
-            const db = parseDate(b.published_from!);
-            return db.getTime() - da.getTime();
-          })
+          .filter((it) => !!(it.published_from ?? it.publishedAt))
+          .sort(
+            (a, b) =>
+              parseSortKey(b.published_from) - parseSortKey(a.published_from)
+          )
           .slice(0, 5)
-          .map((it) => ({
-            slug:           it.slug,
-            title:          it.title,
-            image_url:      it.image_url ?? (it.image ? getArticleImageUrl(it.image) : null),
-            published_from: it.published_from,
-            categories:     it.categories ?? [],
-          }));
-        setRelated(items);
-      })
-      .catch(console.error);
-  }, [article, API_URL]);
+          .map((it) => {
+            const imgs: string[] = Array.isArray(it.images)
+              ? it.images
+              : it.image
+              ? [it.image]
+              : [];
+            const url =
+              it.image_url ?? (imgs.length ? getArticleImageUrl(imgs[0]) : null);
 
-  if (loading) {
+            return {
+              slug: it.slug ?? "",
+              title: it.title ?? "",
+              image_url: url,
+              published_from: parseDisplayDate(
+                it.published_from ?? it.publishedAt
+              ), // <-- string | null
+              categories: Array.isArray(it.categories) ? it.categories : [],
+            };
+          });
+      },
+      staleTime: 60_000,
+    }
+  );
+
+  // UI states
+  if (articleLoading) {
     return (
       <div
         style={{
@@ -162,20 +176,20 @@ export default function ArticlePage() {
     );
   }
 
-  if (error || !article) {
+  if (articleError || !article) {
     return (
       <div
         style={{
-          minHeight: "60vh",
+          minHeight: "80vh",
           padding: "2rem",
           backgroundColor: styles.bg,
           color: styles.text,
         }}
       >
         <h1>Kļūda</h1>
-        <p>{error || "Raksts nav atrasts."}</p>
+        <p>{(articleError as any)?.message || "Raksts nav atrasts."}</p>
         <Link
-          to="/aktualitates"
+          to="/par-koledzu/aktualitates"
           style={{
             display: "inline-block",
             marginTop: "1rem",
@@ -189,8 +203,12 @@ export default function ArticlePage() {
     );
   }
 
-  const uniqueCategories = Array.from(
-    new Map(article.categories.map(cat => [cat.id, cat])).values()
+  const uniqueCategories: Category[] = useMemo(
+    () =>
+      Array.from(
+        new Map(article.categories.map((cat) => [cat.id, cat])).values()
+      ),
+    [article.categories]
   );
 
   return (
@@ -226,19 +244,18 @@ export default function ArticlePage() {
                     src={article.coverImageUrl}
                     alt={article.title}
                     className="w-full object-cover transition-transform duration-300 ease-in-out hover:scale-105"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                   />
                 </div>
               )}
 
-              {/* Single Category + Date inline, aligned right */}
               {(uniqueCategories.length > 0 || article.published_from) && (
                 <div className="flex justify-end mb-8">
                   <div className="flex items-center space-x-2 text-sm">
                     {uniqueCategories[0] && (
-                      <p
-                        className="font-medium"
-                        style={{ color: styles.highlight }}
-                      >
+                      <p className="font-medium" style={{ color: styles.highlight }}>
                         {uniqueCategories[0].name}
                       </p>
                     )}
@@ -277,13 +294,15 @@ export default function ArticlePage() {
                             src={r.image_url}
                             alt={r.title}
                             className="w-16 h-16 object-cover rounded shadow-sm"
+                            loading="lazy"
+                            decoding="async"
                           />
                         ) : (
                           <div className="w-16 h-16 bg-gray-200 rounded" />
                         )}
                         <div>
                           <Link
-                            to={`/aktualitates/${r.slug}`}
+                            to={`/par-koledzu/aktualitates/${r.slug}`}
                             className="font-medium"
                             style={{ color: styles.text }}
                           >
@@ -314,22 +333,22 @@ export default function ArticlePage() {
 
             {/* related for desktop on right */}
             <aside
-                className="hidden md:block flex-[1] pl-6"
+              className="hidden md:block flex-[1] pl-6"
+              style={{
+                borderLeft: `1px solid ${
+                  contrast === "default" ? "#e5e7eb" : styles.bg2
+                }`,
+              }}
+            >
+              <div
+                className="inline-block px-3 py-1 mb-4 rounded"
                 style={{
-                    borderLeft: `1px solid ${
-                        contrast === "default" ? "#e5e7eb" : styles.bg2
-                    }`
-                 }}
-                >
-                <div
-                    className="inline-block px-3 py-1 mb-4 rounded"
-                    style={{
-                    backgroundColor: styles.highlight,
-                    color: styles.bg,
-                    }}
-                >
-    <h2 className="text-base font-semibold">Saistītie raksti</h2>
-  </div>
+                  backgroundColor: styles.highlight,
+                  color: styles.bg,
+                }}
+              >
+                <h2 className="text-base font-semibold">Saistītie raksti</h2>
+              </div>
               {related.length > 0 ? (
                 <ul className="space-y-4 mb-16">
                   {related.map((r) => (
@@ -339,13 +358,15 @@ export default function ArticlePage() {
                           src={r.image_url}
                           alt={r.title}
                           className="w-16 h-16 object-cover rounded shadow-sm"
+                          loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div className="w-16 h-16 bg-gray-200 rounded" />
                       )}
                       <div>
                         <Link
-                          to={`/aktualitates/${r.slug}`}
+                          to={`/par-koledzu/aktualitates/${r.slug}`}
                           className="font-medium"
                           style={{ color: styles.text }}
                         >
@@ -371,17 +392,17 @@ export default function ArticlePage() {
               ) : (
                 <p style={{ color: styles.text }}>Nav saistītu rakstu.</p>
               )}
-            <div
-                    className="inline-block px-3 py-1 mb-4 rounded"
-                    style={{
-                    backgroundColor: styles.highlight,
-                    color: styles.bg,
-                    }}
-                >
-              <h2 className="text-base font-semibold">Facebook jaunumi</h2>
+
+              <div
+                className="inline-block px-3 py-1 mb-4 rounded"
+                style={{
+                  backgroundColor: styles.highlight,
+                  color: styles.bg,
+                }}
+              >
+                <h2 className="text-base font-semibold">Facebook jaunumi</h2>
               </div>
               <FacebookFeed />
-            
             </aside>
           </div>
         </div>
@@ -389,4 +410,3 @@ export default function ArticlePage() {
     </>
   );
 }
-

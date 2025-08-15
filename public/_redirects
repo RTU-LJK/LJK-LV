@@ -3,3 +3,7 @@
 =======
 /api/*   /api/:splat   200
 >>>>>>> 3639d56b477e1c1027e3bce395ddb26839f84628
+
+/api/*                  http://your-backend/:splat  200
+/frontend-articles/*    http://your-backend/:splat  200
+/*                      /index.html                 200

@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
 import { Link } from "react-router-dom";
+import { useContrast } from "../hooks/useContrast";
 
 const CARDS = [
   {
@@ -21,17 +20,7 @@ const CARDS = [
 ];
 
 export default function StudentuProgrammasPage() {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setContrast(document.documentElement.getAttribute("data-contrast") || "default");
-    });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-contrast"] });
-    return () => obs.disconnect();
-  }, []);
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   return (
     <section style={{ background: styles.bg, color: styles.text, minHeight: "80vh" }}>

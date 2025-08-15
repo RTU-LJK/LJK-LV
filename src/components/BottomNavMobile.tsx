@@ -1,31 +1,14 @@
 // src/components/BottomNavMobile.tsx
 import { ArrowUp, Globe, PersonStanding } from "lucide-react";
-import { useState, useEffect } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { useContrast } from "../hooks/useContrast";
+
 
 interface Props {
   onToggleAccessibility: () => void;
 }
 
 export default function BottomNavMobile({ onToggleAccessibility }: Props) {
-  // 1) Lasām kontrasta režīmu no html[data-contrast]
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      )
-    );
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
-  // 2) Izvelkam pašreizējos stilus
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   return (
     <div

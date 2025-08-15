@@ -1,25 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { CONTRAST_THEME, type ContrastStyles} from '../../theme/contrastTheme';
+
+import { useContrast } from '../../hooks/useContrast';
 
 const KapecPieMums: React.FC = () => {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute('data-contrast') || 'default'
-  );
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute('data-contrast') || 'default'
-      );
-    });
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-contrast'],
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const styles: ContrastStyles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   return (
     <section style={{ background: styles.UznemsanaBg, width: '100%', padding: '3rem 0' }}>

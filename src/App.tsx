@@ -25,9 +25,13 @@ import PecJurskolasPage from './pages/PecJurskolasPage'
 import SpecialtyPage from './pages/SpecialtyPage'
 import ErasmusPage from './pages/ErasmusPage'
 import ProjektuPage from './pages/ProjektuPage'
+import ErrorPage from './pages/ErrorPage'
+import UznemsanasRezultati from './pages/UznemsanasRezultati'
+import CenradisPage from './pages/CenradisPage'
 
 
 export default function App() {
+  
   const getContrast = () =>
     document.cookie.match(/(?:^|;\s*)contrastMode=([^;]+)/)?.[1] ?? 'default'
   const [contrast, setContrast] = React.useState<string>(() => {
@@ -47,44 +51,40 @@ export default function App() {
       path: '/',
       element: (
         <PageScrollRestoration>
-          
-            <Layout contrast={contrast} onContrastChange={handleContrastChange} />
-          
+          <Layout contrast={contrast} onContrastChange={handleContrastChange} />
         </PageScrollRestoration>
       ),
+      errorElement: <ErrorPage />,
       children: [
         { index: true, element: <Home /> },
-        { path: 'aktualitates/:slug', element: <ArticlePage /> },
+
+  
+        { path: 'par-koledzu/aktualitates/:slug', element: <ArticlePage /> },
+
+        // --- EXISTING STATIC ROUTES ---
         { path: 'erasmus/:slug', element: <ArticlePage /> },
-        { path: 'par-koledzu', element: <ParKoledzuPage /> },
-        { path: 'par-koledzu/:slug', element: <PageShellLayout/>, children: [{index: true, element: <PageContent/>}]},
+        { path: 'par-koledzu/cenradis', element: <CenradisPage /> },
         { path: 'par-koledzu/aktualitates', element: <ParKoledzuAktualitatesPage /> },
         { path: 'par-koledzu/erasmus', element: <ErasmusPage /> },
         { path: 'par-koledzu/erasmus/:slug', element: <ArticlePage /> },
         { path: 'par-koledzu/projekti', element: <ProjektuPage /> },
         { path: 'par-koledzu/projekti/:slug', element: <ArticlePage /> },
+        { path: 'par-koledzu', element: <ParKoledzuPage /> },
+
+        // Keep generic routes AFTER the explicit ones
+        { path: 'par-koledzu/:slug', element: <PageShellLayout/>, children: [{index: true, element: <PageContent/>}]},
+        { path: 'studentiem/programmas', element: <StudentuProgrammasPage /> },
         { path: 'studentiem', element: <StudentsPage /> },
         { path: 'studentiem/:slug', element: <PageShellLayout/>, children: [{index: true, element: <PageContent/>}]},
-        { path: 'studentiem/programmas', element: <StudentuProgrammasPage /> },
         { path: 'pieklustamiba', element: <PieklustamibaPage /> },
-
+        { path: 'uznemsana/rezultati', element: <UznemsanasRezultati /> },
+        { path: 'uznemsana/pec-pamatskolas', element: <PecPamatskolasPage /> },
+        { path: 'uznemsana/pec-vidusskolas', element: <PecVidusskolasPage /> },
+        { path: 'uznemsana/pec-jurskolas', element: <PecJurskolasPage /> },
+        { path: 'uznemsana/:slug/:category', element: <SpecialtyPage /> },
         { path: 'uznemsana', element: <UznemsanaPage /> },
-        {
-          path: 'uznemsana/pec-pamatskolas',
-          element: <PecPamatskolasPage />,
-        },
-        {
-          path: 'uznemsana/pec-vidusskolas',
-          element: <PecVidusskolasPage />,
-        },
-        {
-          path: 'uznemsana/pec-jurskolas',
-          element: <PecJurskolasPage />,
-        },
-        {
-        path: 'uznemsana/:slug/:category',
-        element: <SpecialtyPage />,
-        },
+
+        // Generic catch-all page route LAST
         {
           path: ':slug',
           element: <PageShellLayout />,
@@ -92,6 +92,7 @@ export default function App() {
         },
       ],
     },
+    { path: '*', element: <ErrorPage /> },
   ]
 
   const router = createBrowserRouter(routes)

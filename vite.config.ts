@@ -8,6 +8,7 @@ export default defineConfig({
    server: {
     proxy: {
       // visi pieprasījumi uz /facebook-api/* tiks proxijti uz graph.facebook.com
+      
       '/facebook-api': {
         target: 'https://graph.facebook.com',
         changeOrigin: true,

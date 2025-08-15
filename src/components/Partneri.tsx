@@ -4,7 +4,7 @@ import {
   useRef,
   useLayoutEffect,
 } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { useContrast } from "../hooks/useContrast";
 
 interface Partner {
   name: string;
@@ -35,20 +35,7 @@ const BASE = PARTNERS.length;
 
 export default function Partneri() {
   // --- contrast theme hookup ---
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setContrast(document.documentElement.getAttribute("data-contrast") || "default")
-    );
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   // --- slider refs & state ---
   const wrapperRef = useRef<HTMLDivElement>(null);

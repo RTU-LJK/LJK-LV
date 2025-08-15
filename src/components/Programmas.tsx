@@ -1,9 +1,8 @@
 // src/components/Programmas.tsx
 import { ArrowRight } from "lucide-react"
-import { useState, useEffect } from "react"
-import { CONTRAST_THEME } from "../theme/contrastTheme"
 // import the JSON directly instead of fetching
 import programmasData from "../data/programmas.json"
+import { useContrast } from "../hooks/useContrast"
 
 interface Programma {
   title: string
@@ -17,23 +16,7 @@ export default function Programmas() {
   const programmas: Programma[] = programmasData
 
   // contrast‐mode logic remains the same
-  const [contrast, setContrast] = useState<string>(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  )
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      )
-    })
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    })
-    return () => observer.disconnect()
-  }, [])
+  const { styles } = useContrast();
 
   return (
     <section

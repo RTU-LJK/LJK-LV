@@ -1,116 +1,54 @@
 // src/pages/PageShellLayout.tsx
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useMemo } from 'react'
 import { useParams, Outlet } from 'react-router-dom'
-import { CONTRAST_THEME } from '../theme/contrastTheme'
+import StickyHeader from '../components/elements/StickyHeader'
+import { useApi } from '../hooks/useApi' // <-- central hook
+import { useContrast } from '../hooks/useContrast'
 
 interface FrontendPage {
   slug: string
   title: string
   content: string
   category: string
+  updatedAt: string // ISO string
 }
 
+type FrontendPageAPI =
+  | { data: { slug: string; title: string; content: string; updated_at: string; category?: string } }
+  | { slug: string; title: string; content: string; updated_at: string; category?: string }
+
 export default function PageShellLayout() {
-  // grab both params so we know when we're on a deeper page
   const { slug, levelSlug } = useParams<{ slug?: string; levelSlug?: string }>()
+  const { styles } = useContrast();
 
-  // Load cache from localStorage
-  const initialCache: Record<string, FrontendPage> = (() => {
-    try {
-      const stored = localStorage.getItem('pageCache')
-      return stored ? JSON.parse(stored) : {}
-    } catch {
-      return {}
-    }
-  })()
-
-  const [pageCache, setPageCache] = useState<Record<string, FrontendPage>>(initialCache)
-  const [currentSlug, setCurrentSlug] = useState<string | null>(
-    slug && initialCache[slug] ? slug : null
-  )
-  const abortRef = useRef<AbortController | null>(null)
-
-  const page = currentSlug ? pageCache[currentSlug] : null
-
-  // Theme styling
-  const contrast = document.documentElement.getAttribute('data-contrast') || 'default'
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
-
-  useEffect(() => {
-    document.body.style.backgroundColor = styles.bg ?? ''
-  }, [styles.bg])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('pageCache', JSON.stringify(pageCache))
-    } catch {}
-  }, [pageCache])
-
-  const fetchAndCache = useCallback((slug: string) => {
-    abortRef.current?.abort()
-    const ctr = new AbortController()
-    abortRef.current = ctr
-    fetch(
-      `${import.meta.env.VITE_API_URL}/frontend-pages/${encodeURIComponent(slug)}`,
-      { signal: ctr.signal }
-    )
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((json: any) => {
-        const d = json.data ?? json
-        const loaded: FrontendPage = {
-          slug: d.slug, title: d.title, content: d.content,
-          category: ''
+  const { data, isLoading, isFetching, error } = useApi<FrontendPageAPI, FrontendPage | null>(
+    ['frontend-page', slug],
+    slug ? `/frontend-pages/${encodeURIComponent(slug)}` : '',
+    {
+      enabled: Boolean(slug),
+      select: (json): FrontendPage | null => {
+        if (!json) return null
+        const d = (json as any).data ?? json
+        return {
+          slug: d.slug,
+          title: d.title,
+          content: d.content,
+          category: d.category ?? '',
+          updatedAt: d.updated_at,
         }
-        setPageCache(c => ({ ...c, [slug]: loaded }))
-        requestAnimationFrame(() => setCurrentSlug(slug))
-      })
-      .catch(err => {
-        if (err.name !== 'AbortError') console.error('Page fetch error:', err)
-      })
-  }, [])
-
-  useEffect(() => {
-    if (!slug) return
-    if (pageCache[slug]) {
-      setCurrentSlug(slug)
+      },
     }
-  }, [slug, pageCache])
+  )
 
-  useEffect(() => {
-    if (!slug) return
-    if (!pageCache[slug]) {
-      fetchAndCache(slug)
-    }
-  }, [slug, pageCache, fetchAndCache])
-
-  // only show the sticky header on deeper pages
+  const page = useMemo(() => data ?? null, [data])
   const showHeader = Boolean(slug || levelSlug)
+
   return (
-    <div style={{ backgroundColor: styles.bg ?? '', minHeight: '100vh' }}>
+    <div style={{ backgroundColor: styles.bg ?? '', minHeight: '80vh' }}>
       {showHeader && (
-        <header
-          style={{
-            position: 'sticky',
-            top: '80px',
-            zIndex: 10,
-            backgroundColor: styles.element ?? '',
-          }}
-        >
-          <div
-            className="max-w-[1000px] mb-6 mx-auto flex items-center justify-start"
-            style={{ height: '2.9rem' }}
-          >
-            <h1
-              className="font-bold text-md uppercase text-left"
-              style={{ color: styles.buttonText ?? '', paddingLeft: '1rem' }}
-            >
-              {page?.title ?? '…'}
-            </h1>
-          </div>
-        </header>
+        <StickyHeader>
+          {isLoading ? '' : page?.title ?? ''}
+        </StickyHeader>
       )}
 
       <main
@@ -121,9 +59,27 @@ export default function PageShellLayout() {
         }}
       >
         <div className="max-w-6xl mx-auto">
-          <Outlet context={{ page, styles }} />
+          {/* Basic loading & error states */}
+          {error && (
+            <div role="status" className="text-red-600">
+              Neizdevās ielādēt lapu.
+            </div>
+          )}
+          {!error && isLoading && (
+            <div></div>
+          )}
+          {!error && !isLoading && (
+            <Outlet context={{ page, styles }} />
+          )}
         </div>
       </main>
+
+      {/* Optional small fetching indicator if you want */}
+      {isFetching && !isLoading ? (
+        <div className="fixed bottom-3 right-3 text-sm opacity-75">
+          Atjauno saturu…
+        </div>
+      ) : null}
     </div>
   )
 }

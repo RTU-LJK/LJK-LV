@@ -9,6 +9,7 @@ type Context = {
     element: string
     buttonText: string
     buttonBorder: string
+    linkColor: string
   }
 }
 
@@ -26,8 +27,15 @@ interface Program {
 
 export default function PageContent() {
   const { page, styles } = useOutletContext<Context>()
+  if (!page) {
+  return (
+    <section style={{ background: styles.bg, color: styles.text }}>
+      <div className="-mt-4 max-w-full mx-auto">
+      </div>
+    </section>
+  )
+}
 
-  // loaderData will be undefined on generic pages (e.g. /kontakti)
   const loaderData = useLoaderData<{
     bannerData?: ProgramMeta
     variants?: Program[]
@@ -57,10 +65,22 @@ export default function PageContent() {
           />
         )}
 
+        {/* page-content class for scoped styling */}
         <article
-          className="prose max-w-none"
+          className="prose max-w-none page-content"
+          style={{ color: styles.text }}
           dangerouslySetInnerHTML={{ __html: page.content }}
         />
+
+        {/* Dynamic link color from theme */}
+        <style>{`
+          .page-content a {
+            color: ${styles.element};
+          }
+          .page-content a:hover {
+            opacity: 0.8;
+          }
+        `}</style>
 
         {isProgramOverview && variants.length > 0 && (
           <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-12 mt-12 md:mt-20 mb-6">

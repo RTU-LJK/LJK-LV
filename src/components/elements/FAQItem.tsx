@@ -1,6 +1,6 @@
 // components/FAQItem.tsx
-import React, { useState, useEffect } from "react";
-import { CONTRAST_THEME } from "../../theme/contrastTheme";
+import React, { useState } from "react";
+import { useContrast } from "../../hooks/useContrast";
 
 interface FAQItemProps {
   question: string;
@@ -9,24 +9,7 @@ interface FAQItemProps {
 
 export function FAQItem({ question, answer }: FAQItemProps) {
   const [open, setOpen] = useState(false);
-  const [contrast, setContrast] = useState<string>(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-
-  // Listen for contrast scheme changes
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const mode = document.documentElement.getAttribute("data-contrast") || "default";
-      setContrast(mode);
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   return (
     <div

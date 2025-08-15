@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Handshake, Leaf, Award, Anchor, RefreshCcw, Network } from "lucide-react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { useContrast } from "../hooks/useContrast";
 
 interface ValueItem {
   Icon: LucideIcon;
@@ -50,24 +49,8 @@ const VALUES: ValueItem[] = [
 
 
 export default function Vertibas() {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  
+  const { styles } = useContrast();
   // generate a semi-transparent version of the highlight color (20% opacity)
   const iconBg = `${styles.highlight}33`;
   const iconColor = styles.highlight;

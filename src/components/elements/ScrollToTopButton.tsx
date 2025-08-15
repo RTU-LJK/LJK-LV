@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import { CONTRAST_THEME } from "../../theme/contrastTheme";
+import { useContrast } from "../../hooks/useContrast";
 
 export default function ScrollToTopButton() {
-  // 1. Izvelkam sākotnējo kontrasta līmeni no DOM
-  const [contrast, setContrast] = useState<string>(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
 
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   const [visible, setVisible] = useState<boolean>(false);
 
@@ -18,18 +14,7 @@ export default function ScrollToTopButton() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
+  
 
   return (
     <button

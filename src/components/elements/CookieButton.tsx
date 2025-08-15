@@ -2,28 +2,14 @@
 import { Cookie } from "lucide-react";
 import { useConsent } from "../../state/ConsentContext";
 import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../../theme/contrastTheme";
+import { useContrast } from "../../hooks/useContrast";
 
 export default function CookieButton() {
+  const { styles} = useContrast();
   const { open, setOpen } = useConsent();
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
   const [hasConsent, setHasConsent] = useState(false);
 
   // Watch contrast-mode changes
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   // Check for existing consent cookie
   useEffect(() => {
@@ -36,7 +22,6 @@ export default function CookieButton() {
   // Hide button only if NO consent yet
   if (!hasConsent) return null;
 
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
 
   return (
     <button

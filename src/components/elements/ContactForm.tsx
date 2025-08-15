@@ -1,29 +1,9 @@
 // src/components/ContactForm.tsx
-import { useState, useEffect, type FormEvent } from 'react'
-import { CONTRAST_THEME } from '../../theme/contrastTheme'
+import { type FormEvent } from 'react'
+import { useContrast } from '../../hooks/useContrast';
 
 export default function ContactForm() {
-  // Track contrast mode
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute('data-contrast') || 'default'
-  )
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute('data-contrast') || 'default'
-      )
-    })
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-contrast'],
-    })
-    return () => observer.disconnect()
-  }, [])
-
-  // Grab *all* the theme keys
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
-
+  const { styles } = useContrast();
   const handleContactSubmit = (e: FormEvent) => {
     e.preventDefault()
     // TODO: integrate with backend API

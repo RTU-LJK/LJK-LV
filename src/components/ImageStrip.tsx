@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { useContrast } from "../hooks/useContrast";
 
 interface Slide {
   title: string;
@@ -14,12 +14,8 @@ interface Props {
 
 export default function ImageStrip({ items }: Props) {
   const [index, setIndex] = useState<number>(0);
-  const [contrast, setContrast] = useState<string>(
-    () => document.documentElement.getAttribute("data-contrast") || "default"
-  );
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
-  // Detect mobile based on breakpoint
   const [isMobile, setIsMobile] = useState<boolean>(
     () => typeof window !== "undefined" && window.innerWidth <= 898
   );
@@ -47,20 +43,6 @@ export default function ImageStrip({ items }: Props) {
       }
     };
   }, [items.length]);
-
-  // Observe contrast mode changes
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setContrast(
-        document.documentElement.getAttribute("data-contrast") || "default"
-      );
-    });
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => obs.disconnect();
-  }, []);
 
   // Detect window width changes for mobile/desktop
   useEffect(() => {

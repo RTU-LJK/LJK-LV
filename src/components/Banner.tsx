@@ -1,8 +1,7 @@
 // src/components/Banner.tsx
-import { useEffect, useState } from "react"
 import bannerConfig from "../data/banner.json"
-import { CONTRAST_THEME } from "../theme/contrastTheme"
 import { Link } from "react-router-dom"
+import { useContrast } from "../hooks/useContrast"
 
 interface BannerData {
   left: {
@@ -29,21 +28,7 @@ export default function Banner() {
   const data: BannerData = bannerConfig
 
   // read contrast from cookie & react to changes
-  const [contrast, setContrast] = useState<string>(() => {
-    const match = document.cookie.match(/(?:^|; )contrastMode=([^;]+)/)
-    const c = match ? decodeURIComponent(match[1]) : "default"
-    document.documentElement.setAttribute("data-contrast", c)
-    return c
-  })
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      const c = document.documentElement.getAttribute("data-contrast") || "default"
-      setContrast(c)
-    })
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-contrast"] })
-    return () => obs.disconnect()
-  }, [])
+  const { styles, contrast } = useContrast();
 
   if (!data.enabled) return null
 
@@ -51,7 +36,6 @@ export default function Banner() {
   const iconUrl = data.right.icon[contrast] || data.right.icon.default
   const rightStyle = data.right.style[contrast] || data.right.style.default
   const bannerStyle = data.bannerStyle[contrast] || data.bannerStyle.default
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
 
   return (
     <div

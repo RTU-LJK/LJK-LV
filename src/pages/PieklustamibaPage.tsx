@@ -1,23 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
-import { CONTRAST_THEME } from '../theme/contrastTheme';
-import { useEffect, useState } from 'react';
+import { useContrast } from '../hooks/useContrast';
 
 export default function PieklustamibaPage() {
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute('data-contrast') || 'default'
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setContrast(document.documentElement.getAttribute('data-contrast') || 'default')
-    );
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-contrast'],
-    });
-    return () => obs.disconnect();
-  }, []);
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles } = useContrast();
 
   return (
     <div className="max-w-6xl mx-auto p-4" style={{ backgroundColor: styles.bg, color: styles.text }}>

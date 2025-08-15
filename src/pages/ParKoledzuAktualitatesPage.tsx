@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getArticleImageUrl } from '../utils/getArticleImageUrl'
-import { CONTRAST_THEME } from '../theme/contrastTheme'
+import { useContrast } from '../hooks/useContrast'
 
 interface Article {
   title: string
@@ -21,20 +21,7 @@ export default function ParKoledzuAktualitatesPage() {
   const ARTICLES_PER_PAGE = 7
   const API_URL = import.meta.env.VITE_API_URL
 
-  const [contrast, setContrast] = useState(
-    document.documentElement.getAttribute('data-contrast') || 'default'
-  )
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setContrast(document.documentElement.getAttribute('data-contrast') || 'default')
-    )
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-contrast'],
-    })
-    return () => obs.disconnect()
-  }, [])
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
+  const { styles } = useContrast();
 
   // 👇 URL param page
   const [searchParams, setSearchParams] = useSearchParams()

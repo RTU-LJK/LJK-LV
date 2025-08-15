@@ -1,5 +1,4 @@
 // src/pages/Home.tsx
-import { useEffect, useState } from 'react';
 import Imagestrip from '../components/ImageStrip';
 import { getArticleImageUrl } from '../utils/getArticleImageUrl';
 import Aktualitates from '../components/Aktualitates';
@@ -7,6 +6,7 @@ import Programmas from '../components/Programmas';
 import AktualitatesText from '../components/AktualitatesText';
 import Vertibas from '../components/Vertibas';
 import Partneri from '../components/Partneri';
+import { useApi } from '../hooks/useApi';
 
 interface Slide {
   title: string;
@@ -14,33 +14,44 @@ interface Slide {
   image: string;
 }
 
-export default function Home() {
-  const [slides, setSlides] = useState<Slide[]>([]);
-  const API_URL = import.meta.env.VITE_API_URL;
+type ArticleListItem = {
+  title?: string;
+  slug?: string;
+  highlighted?: number | boolean;
+  images?: string[];
+  image?: string;
+};
 
-  useEffect(() => {
-    fetch(`${API_URL}/frontend-articles`)
-      .then(res => res.json())
-      .then(response => {
-        const highlighted = (response.data as any[]).filter(a => a.highlighted === 1);
-        const slidesData: Slide[] = highlighted
-          .map(item => {
-            let imgUrl: string | null = null;
-            if (Array.isArray(item.images) && item.images.length) {
-              imgUrl = getArticleImageUrl(item.images[0], "2400");
-            } else if (typeof item.image === "string") {
-              imgUrl = getArticleImageUrl(item.image, "2400");
-            }
-            return imgUrl
-              ? { title: item.title ?? '', slug: item.slug ?? '', image: imgUrl }
-              : null;
+export default function Home() {
+  const { data: slides = [] } = useApi<{ data?: ArticleListItem[] }, Slide[]>(
+    ['articles', 'highlighted-slides'],
+    `/frontend-articles?fields=title,slug,image,images,highlighted`,
+    {
+      select: (json): Slide[] => {
+        const list = Array.isArray(json?.data) ? json!.data! : [];
+        return list
+          .filter(a => (a.highlighted === 1 || a.highlighted === true))
+          .map((item): Slide | null => {
+            const srcList = Array.isArray(item.images) && item.images.length
+              ? item.images
+              : item.image
+              ? [item.image]
+              : [];
+            if (!srcList.length) return null;
+            const url = getArticleImageUrl(srcList[0], '2400');
+            if (!url) return null;
+            return {
+              title: item.title ?? '',
+              slug: item.slug ?? '',
+              image: url,
+            };
           })
           .filter((s): s is Slide => !!s);
-
-        setSlides(slidesData);
-      })
-      .catch(err => console.error(err));
-  }, [API_URL]);
+      },
+      // Optional: tune cache/freshness for homepage hero
+      staleTime: 60_000,
+    }
+  );
 
   return (
     <>

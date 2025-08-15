@@ -4,15 +4,14 @@ import { Menu, X, Globe, PersonStanding } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
 import AccessibilityMenu from "./AccessibilityMenu"
 import BottomNavMobile from "./BottomNavMobile"
-import { CONTRAST_THEME } from "../theme/contrastTheme"
 import headerConfig from "../data/header.json"
 import bannerConfig from "../data/banner.json"
+import { useContrast } from "../hooks/useContrast"
 
 interface NavLink {
   label: string
   href: string
 }
-
 
 interface BannerLeftData {
   textLeft: string[]
@@ -25,6 +24,12 @@ interface HeaderProps {
   onContrastChange: (mode: string) => void
 }
 
+// Define your available languages (add/remove as needed)
+const languages = [
+  { code: "lv", name: "Latviešu", flag: "../images/flags/lv.svg" },
+  { code: "en", name: "English", flag: "../images/flags/en.svg" },
+]
+
 export default function Header({ contrast, onContrastChange }: HeaderProps) {
   // static data from JSON modules
   const navLinks: NavLink[] = headerConfig.navLinks
@@ -32,12 +37,15 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [accessibilityOpen, setAccessibilityOpen] = useState(false)
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(languages[0].code)
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" && window.innerWidth <= 898
   )
 
   const menuRef = useRef<HTMLDivElement>(null)
   const accessibilityRef = useRef<HTMLDivElement>(null)
+  const languageRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
   // track mobile vs desktop
@@ -45,7 +53,10 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
     const onResize = () => {
       const mobile = window.innerWidth <= 898
       setIsMobile(mobile)
-      if (!mobile) setMenuOpen(false)
+      if (!mobile) {
+        setMenuOpen(false)
+        setLanguageOpen(false)
+      }
     }
     window.addEventListener("resize", onResize)
     return () => window.removeEventListener("resize", onResize)
@@ -57,7 +68,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
       if (
         accessibilityRef.current &&
         !accessibilityRef.current.contains(e.target as Node) &&
-        !menuRef.current?.contains(e.target as Node)
+        !languageRef.current?.contains(e.target as Node)
       ) {
         setAccessibilityOpen(false)
       }
@@ -66,14 +77,30 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-    useEffect(() => {
-      setMenuOpen(false)
-      setAccessibilityOpen(false)
-    }, [location.pathname])
+  // close language menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        languageRef.current &&
+        !languageRef.current.contains(e.target as Node)
+      ) {
+        setLanguageOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  // close menus on navigation
+  useEffect(() => {
+    setMenuOpen(false)
+    setAccessibilityOpen(false)
+    setLanguageOpen(false)
+  }, [location.pathname])
 
   if (!bannerData) return null
 
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default
+  const { styles } = useContrast();
   const bgColor     = isMobile ? styles.linkBg   ?? styles.bg   : styles.bg
   const textColor   = isMobile ? styles.buttonText ?? styles.text : styles.text
   const borderColor = styles.buttonText
@@ -130,8 +157,8 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                   to={link.href}
                   className={`cursor-pointer transition-colors${isActive ? " font-bold" : ""}`}
                   style={{ color: textColor }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = textColor)}
+                  onMouseEnter={e => (e.currentTarget.style.color = hoverColor)}
+                  onMouseLeave={e => (e.currentTarget.style.color = textColor)}
                 >
                   {link.label}
                 </Link>
@@ -143,46 +170,98 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
           <div ref={menuRef} className="relative flex items-center gap-8 ml-auto">
             {!isMobile && (
               <>
-              <div className="relative">
-                <button title="Language" className="p-2">
-                  <Globe className="w-[1.4em] h-[3em]" style={{ color: textColor }} />
-                </button>
-                <span
-          className="absolute top-full left-1/2 -mt-5 -translate-x-1/2 text-xs whitespace-nowrap"
-          style={{ color: textColor }}
-        >
-          Language
-        </span>
-              </div>
+                {/* Language Picker */}
+                <div className="flex flex-col items-center" ref={languageRef}>
+                  <button
+                    title="Language"
+                    onClick={() => {
+                      setLanguageOpen(o => !o)
+                      setAccessibilityOpen(false)
+                    }}
+                  >
+                    <Globe
+                      className="w-[1.4em] h-[2em] mt-2 hover:scale-110 cursor-pointer"
+                      style={{ color: textColor }}
+                    />
+                  </button>
+                  <span className="text-xs whitespace-nowrap" style={{ color: textColor }}>
+                    Language
+                  </span>
 
-                <div className="relative">
-                <button
-                  title="Pieejamība"
-                  className="p-2"
-                  onClick={() => setAccessibilityOpen((o) => !o)}
+                  {languageOpen && (
+                    <div
+                      className="absolute z-50 mt-17 shadow-lg"
+                      style={{
+                        backgroundColor: bgColor,
+                        border: `1px solid ${borderColor}`,
+                        width: "8rem",
+                      }}
+                    >
+                      <ul className="py-1">
+                        {languages.map(lang => {
+                          const isSelected = selectedLanguage === lang.code
+                          return (
+                            <li key={lang.code}>
+                              <button
+                                className={`w-full flex items-center px-3 py-2 text-left transition-colors cursor-pointer ${
+                                  isSelected ? "font-bold" : ""
+                                }`}
+                                style={{ color: textColor }}
+                                onClick={() => {
+                                  setSelectedLanguage(lang.code)
+                                  setLanguageOpen(false)
+                                  // TODO: actually switch your app's locale here
+                                }}
+                                onMouseEnter={e => (e.currentTarget.style.color = hoverColor)}
+                                onMouseLeave={e => (e.currentTarget.style.color = textColor)}
+                              >
+                                <img
+                                  src={lang.flag}
+                                  alt={`${lang.name} flag`}
+                                  className="w-5 h-5 mr-2"
+                                />
+                                <span>{lang.name}</span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* Accessibility */}
+                <div
+                  className="flex flex-col items-center"
+                  ref={accessibilityRef}
+                  onMouseDown={e => e.stopPropagation()}
                 >
-                  <PersonStanding
-                    className="w-[1.7em] h-[3em] hover:scale-110 cursor-pointer"
-                    style={{ color: textColor }}
-                  />
-                </button>
-                <span
-          className="absolute top-full left-1/2 -mt-5 -translate-x-1/2 text-xs whitespace-nowrap"
-          style={{ color: textColor }}
-        >
-          Pieejamība
-        </span>
-        </div>
+                  <button
+                    title="Pieejamība"
+                    onClick={() => {
+                      setLanguageOpen(false)
+                      setAccessibilityOpen(o => !o)
+                    }}
+                  >
+                    <PersonStanding
+                      className="w-[1.7em] h-[1.8em] mt-2 hover:scale-110 cursor-pointer"
+                      style={{ color: textColor }}
+                    />
+                  </button>
+                  <span className="mt-1 text-xs whitespace-nowrap" style={{ color: textColor }}>
+                    Pieejamība
+                  </span>
+                </div>
               </>
             )}
-          
 
-
+            {/* Mobile hamburger */}
             <button
               className="block min-[899px]:hidden p-2"
               onClick={() => {
-                setMenuOpen((o) => !o)
+                setMenuOpen(o => !o)
                 setAccessibilityOpen(false)
+                setLanguageOpen(false)
               }}
               aria-label="Toggle menu"
             >
@@ -202,8 +281,7 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
               className="fixed inset-x-0 bottom-0 z-40 transition-opacity"
               style={{
                 backgroundColor: "rgba(0,0,0,0.5)",
-               
-              top: `calc(5rem + env(safe-area-inset-top))`                 
+                top: `calc(5rem + env(safe-area-inset-top))`,
               }}
               onClick={() => setMenuOpen(false)}
             />
@@ -215,8 +293,8 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
                     to={link.href}
                     className="block py-2 px-3 rounded transition-colors"
                     style={{ color: textColor }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = textColor)}
+                    onMouseEnter={e => (e.currentTarget.style.color = hoverColor)}
+                    onMouseLeave={e => (e.currentTarget.style.color = textColor)}
                   >
                     {link.label}
                   </Link>
@@ -247,35 +325,32 @@ export default function Header({ contrast, onContrastChange }: HeaderProps) {
       {/* Mobile Accessibility menu */}
       {isMobile && accessibilityOpen && (
         <>
-        <div
-      className="fixed inset-x-0 bottom-0 z-40 transition-opacity"
-      style={{
-        backgroundColor: "rgba(0,0,0,0.5)",
-        top: `calc(5rem + env(safe-area-inset-top))`  
-      }}
-      onClick={() => setAccessibilityOpen(false)}
-    />
+          <div
+            className="fixed inset-x-0 bottom-0 z-40 transition-opacity"
+            style={{
+              backgroundColor: "rgba(0,0,0,0.5)",
+              top: `calc(5rem + env(safe-area-inset-top))`,
+            }}
+            onClick={() => setAccessibilityOpen(false)}
+          />
 
-    <div
-      ref={accessibilityRef}
-      className="fixed bottom-[54px] left-0 w-full z-50"
-    >
-      <AccessibilityMenu
-        initialContrast={contrast}
-        onSelectContrast={onContrastChange}
-        maskEnabled={false}
-        toggleMask={() => {}}
-        onClose={() => setAccessibilityOpen(false)}
-      />
-    </div>
-  </>
-  )}
+          <div ref={accessibilityRef} className="fixed bottom-[54px] left-0 w-full z-50">
+            <AccessibilityMenu
+              initialContrast={contrast}
+              onSelectContrast={onContrastChange}
+              maskEnabled={false}
+              toggleMask={() => {}}
+              onClose={() => setAccessibilityOpen(false)}
+            />
+          </div>
+        </>
+      )}
 
       {/* Bottom nav */}
       <BottomNavMobile
         onToggleAccessibility={() => {
           setMenuOpen(false)
-          setAccessibilityOpen((o) => !o)
+          setAccessibilityOpen(o => !o)
         }}
       />
     </>

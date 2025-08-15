@@ -1,24 +1,9 @@
-import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+
 import { Phone, Smartphone, Mail, MapPin, Clock, Facebook, Instagram, Youtube } from "lucide-react";
+import { useContrast } from "../hooks/useContrast";
 
 export default function Footer() {
-  const [contrast, setContrast] = useState<string>(
-    document.documentElement.getAttribute("data-contrast") || "default"
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setContrast(document.documentElement.getAttribute("data-contrast") || "default");
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-contrast"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const styles = CONTRAST_THEME[contrast] || CONTRAST_THEME.default;
+  const { styles, contrast } = useContrast();
 
   const logoObj: Record<string, string> = {
     default: "/images/logo-shadow.png",
