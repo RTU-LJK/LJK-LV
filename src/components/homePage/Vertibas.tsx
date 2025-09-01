@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Handshake, Leaf, Award, Anchor, RefreshCcw, Network } from "lucide-react";
-import { useContrast } from "../hooks/useContrast";
+import { useContrast } from "../../hooks/useContrast";
 
 interface ValueItem {
   Icon: LucideIcon;

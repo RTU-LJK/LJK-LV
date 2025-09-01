@@ -1,9 +1,11 @@
 // src/pages/PageShellLayout.tsx
 import { useMemo } from 'react'
 import { useParams, Outlet } from 'react-router-dom'
-import StickyHeader from '../components/elements/StickyHeader'
+import StickyHeader from '../components/global/StickyHeader'
 import { useApi } from '../hooks/useApi' // <-- central hook
 import { useContrast } from '../hooks/useContrast'
+import { Loader } from '../components/global/Loader'
+import ErrorFallback from '../components/global/ErrorFallback'
 
 interface FrontendPage {
   slug: string
@@ -44,7 +46,7 @@ export default function PageShellLayout() {
   const showHeader = Boolean(slug || levelSlug)
 
   return (
-    <div style={{ backgroundColor: styles.bg ?? '', minHeight: '80vh' }}>
+    <div style={{ backgroundColor: styles.bg ?? '', minHeight: '90vh' }}>
       {showHeader && (
         <StickyHeader>
           {isLoading ? '' : page?.title ?? ''}
@@ -61,12 +63,14 @@ export default function PageShellLayout() {
         <div className="max-w-6xl mx-auto">
           {/* Basic loading & error states */}
           {error && (
-            <div role="status" className="text-red-600">
-              Neizdevās ielādēt lapu.
+            <div role="status">
+              <ErrorFallback />
             </div>
           )}
           {!error && isLoading && (
-            <div></div>
+              <div className="fixed inset-0 flex items-center justify-center ">
+                <Loader text="Ielādē..." />
+              </div>
           )}
           {!error && !isLoading && (
             <Outlet context={{ page, styles }} />

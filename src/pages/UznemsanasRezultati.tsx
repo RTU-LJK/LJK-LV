@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Info } from 'lucide-react'
-import StickyHeader from '../components/elements/StickyHeader'
+import StickyHeader from '../components/global/StickyHeader'
 import { useApi } from '../hooks/useApi' 
 import { useContrast } from '../hooks/useContrast'
 

@@ -2,11 +2,11 @@
 import { useState, useEffect, useRef } from "react"
 import { Menu, X, Globe, PersonStanding } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
-import AccessibilityMenu from "./AccessibilityMenu"
+import AccessibilityMenu from "../global/AccessibilityMenu"
 import BottomNavMobile from "./BottomNavMobile"
-import headerConfig from "../data/header.json"
-import bannerConfig from "../data/banner.json"
-import { useContrast } from "../hooks/useContrast"
+import headerConfig from "../../data/header.json"
+import bannerConfig from "../../data/banner.json"
+import { useContrast } from "../../hooks/useContrast"
 
 interface NavLink {
   label: string

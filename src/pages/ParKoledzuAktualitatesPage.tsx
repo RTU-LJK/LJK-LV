@@ -1,143 +1,22 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { getArticleImageUrl } from '../utils/getArticleImageUrl'
-import { useContrast } from '../hooks/useContrast'
+import ArticlesByPageId from "../components/articleListPage/ArticlesByPageId"
+import type { ArticlesByPageIdRenderCtx } from "../components/articleListPage/ArticlesByPageId"
+import { ArticlesList } from "../components/articleListPage/ArticleList"
 
-interface Article {
-  title: string
-  slug: string
-  date?: string
-  summary?: string
-  coverImageUrl?: string
-  image?: string
-  published_from?: string
-  categories?: { id: number; name: string; slug: string }[]
-}
+const AKTUALITATES_PAGE_ID = 1005
 
 export default function ParKoledzuAktualitatesPage() {
-  const [articles, setArticles] = useState<Article[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const ARTICLES_PER_PAGE = 7
-  const API_URL = import.meta.env.VITE_API_URL
-
-  const { styles } = useContrast();
-
-  // 👇 URL param page
-  const [searchParams, setSearchParams] = useSearchParams()
-  const urlPage = parseInt(searchParams.get('page') || '1')
-  const page = isNaN(urlPage) || urlPage < 1 ? 1 : urlPage
-
-  // 👇 Change page
-  const goToPage = (newPage: number) => {
-    if (newPage === 1) {
-      setSearchParams({})
-    } else {
-      setSearchParams({ page: String(newPage) })
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }
-
-  useEffect(() => {
-    fetch(`${API_URL}/frontend-articles`)
-      .then((r) => r.json())
-      .then((data) => {
-        const articles: Article[] = data.data || []
-        setArticles(articles)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError('Neizdevās ielādēt rakstus.')
-        setLoading(false)
-      })
-  }, [API_URL])
-
-  if (loading) return <div className="min-h-screen flex-1 flex items-center justify-center"></div>
-  if (error) return <div>{error}</div>
-
-  const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE)
-  const startIdx = (page - 1) * ARTICLES_PER_PAGE
-  const endIdx = startIdx + ARTICLES_PER_PAGE
-  const visibleArticles = articles.slice(startIdx, endIdx)
-
   return (
-    <div className="max-w-4xl mx-auto p-4" style={{ backgroundColor: styles.bg, color: styles.text }}>
-      <h1 className="text-2xl font-bold mb-10 mt-4" style={{ color: styles.text }}>
-        Aktualitātes
-      </h1>
-      <ul className="space-y-4">
-        {visibleArticles.map((article) => {
-          const imgUrl =
-            article.coverImageUrl ?? (article.image ? getArticleImageUrl(article.image) : undefined)
-          return (
-            <li key={article.slug} className="border-b pb-4 flex gap-4 items-start" style={{ borderColor: styles.text }}>
-              {imgUrl ? (
-                <img
-                  src={imgUrl}
-                  alt={article.title}
-                  className="w-20 h-20 object-cover rounded shadow-sm flex-shrink-0"
-                  style={{ backgroundColor: styles.bg2 }}
-                />
-              ) : (
-                <div className="w-20 h-20 rounded flex-shrink-0" style={{ backgroundColor: styles.bg2 }} />
-              )}
-              <div>
-                <Link
-                  to={`/aktualitates/${article.slug}`}
-                  className="text-lg font-semibold hover:underline"
-                  style={{ color: styles.text }}
-                >
-                  {article.title}
-                </Link>
-                {(article.published_from || article.date) && (
-                  <div className="text-sm mt-1" style={{ color: styles.info }}>
-                    {article.published_from || article.date}
-                  </div>
-                )}
-                {article.categories && article.categories.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {Array.from(new Map(article.categories.map((cat) => [cat.id, cat])).values()).map((cat) => (
-                      <span
-                        key={cat.id}
-                        className="inline-block text-xs px-2 py-1 rounded"
-                        style={{ backgroundColor: styles.bg2, color: styles.info }}
-                      >
-                        {cat.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {article.summary && (
-                  <div className="text-sm mt-1" style={{ color: styles.text }}>
-                    {article.summary}
-                  </div>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="flex justify-between items-center mt-6 mb-12">
-        <button
-          className="px-4 py-2 rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ backgroundColor: styles.bg2, color: styles.text }}
-          onClick={() => goToPage(Math.max(1, page - 1))}
-          disabled={page === 1}
-        >
-          Iepriekšējais
-        </button>
-        <span style={{ color: styles.text }}>
-          lapa {page} no {totalPages}
-        </span>
-        <button
-          className="px-4 py-2 rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ backgroundColor: styles.bg2, color: styles.text }}
-          onClick={() => goToPage(Math.min(totalPages, page + 1))}
-          disabled={page === totalPages}
-        >
-          Nākamais
-        </button>
-      </div>
-    </div>
+    <ArticlesByPageId
+      pageId={AKTUALITATES_PAGE_ID}
+      perPage={7}
+      render={({ articlesSlice, catDict }: ArticlesByPageIdRenderCtx) => (
+        <ArticlesList
+          articles={articlesSlice}
+          catDict={catDict}
+          routePrefix="/par-koledzu/aktualitates"
+          title="Aktualitātes"
+        />
+      )}
+    />
   )
 }

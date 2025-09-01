@@ -67,7 +67,7 @@ export default function PageContent() {
 
         {/* page-content class for scoped styling */}
         <article
-          className="prose max-w-none page-content"
+          className="mt-7 prose max-w-none page-content"
           style={{ color: styles.text }}
           dangerouslySetInnerHTML={{ __html: page.content }}
         />

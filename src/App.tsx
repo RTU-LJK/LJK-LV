@@ -6,7 +6,7 @@ import {
   type RouteObject,
 } from 'react-router-dom'
 import { ConsentProvider } from './state/ConsentContext'
-import Layout from './components/Layout'
+import Layout from './layout/Layout'
 import PageShellLayout from './pages/PageShellLayout'
 import Home from './pages/Home'
 import ArticlePage from './pages/ArticlePage'
@@ -18,7 +18,7 @@ import PieklustamibaPage from './pages/PieklustamibaPage'
 import UznemsanaPage from './pages/UznemsanaPage'
 import PageContent from './pages/PageContent'
 import { CONTRAST_THEME } from './theme/contrastTheme'
-import PageScrollRestoration from './components/elements/PageScrollRestoration'
+import PageScrollRestoration from './utils/PageScrollRestoration'
 import PecPamatskolasPage from './pages/PecPamatskolasPage'
 import PecVidusskolasPage from './pages/PecVidusskolasPage'
 import PecJurskolasPage from './pages/PecJurskolasPage'
@@ -28,6 +28,7 @@ import ProjektuPage from './pages/ProjektuPage'
 import ErrorPage from './pages/ErrorPage'
 import UznemsanasRezultati from './pages/UznemsanasRezultati'
 import CenradisPage from './pages/CenradisPage'
+
 
 
 export default function App() {
@@ -61,7 +62,6 @@ export default function App() {
   
         { path: 'par-koledzu/aktualitates/:slug', element: <ArticlePage /> },
 
-        // --- EXISTING STATIC ROUTES ---
         { path: 'erasmus/:slug', element: <ArticlePage /> },
         { path: 'par-koledzu/cenradis', element: <CenradisPage /> },
         { path: 'par-koledzu/aktualitates', element: <ParKoledzuAktualitatesPage /> },
@@ -71,7 +71,6 @@ export default function App() {
         { path: 'par-koledzu/projekti/:slug', element: <ArticlePage /> },
         { path: 'par-koledzu', element: <ParKoledzuPage /> },
 
-        // Keep generic routes AFTER the explicit ones
         { path: 'par-koledzu/:slug', element: <PageShellLayout/>, children: [{index: true, element: <PageContent/>}]},
         { path: 'studentiem/programmas', element: <StudentuProgrammasPage /> },
         { path: 'studentiem', element: <StudentsPage /> },

@@ -1,6 +1,6 @@
 // src/components/BottomNavMobile.tsx
 import { ArrowUp, Globe, PersonStanding } from "lucide-react";
-import { useContrast } from "../hooks/useContrast";
+import { useContrast } from "../../hooks/useContrast";
 
 
 interface Props {

@@ -1,7 +1,7 @@
 // src/components/Banner.tsx
-import bannerConfig from "../data/banner.json"
+import bannerConfig from "../../data/banner.json"
 import { Link } from "react-router-dom"
-import { useContrast } from "../hooks/useContrast"
+import { useContrast } from "../../hooks/useContrast"
 
 interface BannerData {
   left: {

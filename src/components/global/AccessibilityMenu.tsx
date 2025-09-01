@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CONTRAST_THEME } from "../theme/contrastTheme";
+import { CONTRAST_THEME } from "../../theme/contrastTheme";
 
 interface Props {
   initialContrast: string;

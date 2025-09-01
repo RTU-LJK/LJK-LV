@@ -1,8 +1,8 @@
 // src/components/Programmas.tsx
 import { ArrowRight } from "lucide-react"
 // import the JSON directly instead of fetching
-import programmasData from "../data/programmas.json"
-import { useContrast } from "../hooks/useContrast"
+import programmasData from "../../data/programmas.json"
+import { useContrast } from "../../hooks/useContrast"
 
 interface Programma {
   title: string

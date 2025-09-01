@@ -1,7 +1,7 @@
 // src/pages/uznemsana/PecVidusskolasPage.tsx
 import { Link } from 'react-router-dom'
-import KapecPieMums from '../components/elements/KapecPieMums'
-import ContactForm from '../components/elements/ContactForm'
+import KapecPieMums from '../components/uznemsanaPages/KapecPieMums'
+import ContactForm from '../components/global/ContactForm'
 import { useContrast } from '../hooks/useContrast'
 
 interface ImageItem {

@@ -1,6 +1,6 @@
 
 import { Phone, Smartphone, Mail, MapPin, Clock, Facebook, Instagram, Youtube } from "lucide-react";
-import { useContrast } from "../hooks/useContrast";
+import { useContrast } from "../../hooks/useContrast";
 
 export default function Footer() {
   const { styles, contrast } = useContrast();

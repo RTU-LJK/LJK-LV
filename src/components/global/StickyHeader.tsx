@@ -29,12 +29,11 @@ const StickyHeader: React.FC<StickyHeaderProps> = ({
         width: '100%',
         backgroundColor: styles.element,
         borderBottom: `1px solid ${styles.buttonBorder}`,
-        marginBottom: '2.0rem',
       }}
     >
       <div
         className="max-w-[1000px] mx-auto flex items-center justify-start"
-        style={{ height: '2.8rem', padding: '0 1rem' }}
+        style={{ height: '2.8rem', padding: '0 1.5rem' }}
       >
         <h1
           className="font-bold text-md uppercase"

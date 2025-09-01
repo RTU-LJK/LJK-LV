@@ -1,412 +1,179 @@
 // src/pages/ArticlePage.tsx
-import { useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
-import { CalendarDays } from "lucide-react";
-import { getArticleImageUrl } from "../utils/getArticleImageUrl";
-import { FacebookFeed } from "../components/FacebookFeed";
-import { useApi } from "../hooks/useApi"; // unified data layer
-import { useContrast } from "../hooks/useContrast";
+import { useMemo } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import type { Article as ApiArticle, Category } from '../api/frontendArticles';
+import { getArticleImageUrl } from '../utils/getArticleImageUrl';
+import { useContrast } from '../hooks/useContrast';
+import StickyHeader from '../components/global/StickyHeader';
+import { useFrontendArticles } from '../queries/frontendArticles';
 
-interface Category {
-  id: number;
-  name: string;
-  slug: string;
+import Hero from '../components/articlePage/Hero';
+import Meta from '../components/articlePage/Meta';
+import GalleryStrip from '../components/articlePage/GalleryStrip';
+import RelatedList from '../components/articlePage/RelatedList';
+
+// If your Article type doesn't (yet) include 'banners', extend it locally here:
+type ArticleWithBanners = ApiArticle & {
+  /** Raw banners from API: '["1008"]' | [1008] | ["1008"] | "1008" | 1008 | null */
+  banners?: unknown;
+};
+
+// Keep using your existing component path/name:
+import ArticleBanners from '../components/articlePage/ArticleBanner';
+
+const LV_LOCALE = 'lv-LV';
+const RELATED_BASE = '/par-koledzu/aktualitates';
+
+function formatDate(val?: string | null) {
+  if (!val) return '';
+  const t = Date.parse(val);
+  if (Number.isNaN(t)) return '';
+  return new Intl.DateTimeFormat(LV_LOCALE, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(t));
 }
 
-interface RelatedArticle {
-  slug: string;
-  title: string;
-  image_url?: string | null;
-  published_from?: string | null; // <-- allow null
-  categories: Category[];
-}
-
-interface Article {
-  slug: string;
-  title: string;
-  content: string;
-  excerpt?: string;
-  published_from?: string | null; // dd.mm.yyyy (display)
-  image?: string | null;
-  coverImageUrl?: string | null;
-  categories: Category[];
-  category_ids?: number[];
-}
-
-// Helpers
-const parseDisplayDate = (raw: unknown): string | null => {
-  // Accept "dd.mm.yyyy", ISO, or { date: "..."} from backend
-  const value =
-    (typeof raw === "object" && raw && "date" in (raw as any)
-      ? (raw as any).date
-      : raw) ?? null;
-
-  if (!value || typeof value !== "string") return null;
-
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(value)) {
-    return value; // already formatted for display
+function withAlpha(color: string, alphaHex: string = '33', alphaFloat = 0.2): string {
+  if (!color) return color;
+  const hex6 = /^#([0-9a-f]{6})$/i;
+  const hex3 = /^#([0-9a-f]{3})$/i;
+  const rgb = /^rgb\(\s*([0-9.\s%,]+)\s*\)$/i;
+  const rgba = /^rgba\(/i;
+  if (hex6.test(color)) return `${color}${alphaHex}`;
+  if (hex3.test(color)) {
+    const [, h] = color.match(hex3)!;
+    return `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}${alphaHex}`;
   }
-
-  const d = new Date(value);
-  if (isNaN(d.getTime())) return null;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const da = String(d.getDate()).padStart(2, "0");
-  return `${da}.${m}.${y}`;
-};
-
-const truncateTitle = (title: string, maxChars = 100) => {
-  if (title.length <= maxChars) return title;
-  const substr = title.slice(0, maxChars);
-  const lastSpace = substr.lastIndexOf(" ");
-  return substr.slice(0, lastSpace > 0 ? lastSpace : maxChars) + "…";
-};
+  if (rgb.test(color)) return `rgba(${(color.match(rgb)![1])}, ${alphaFloat})`;
+  if (rgba.test(color)) return color;
+  return color;
+}
 
 export default function ArticlePage() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { styles } = useContrast();
 
-    const { styles, contrast } = useContrast();
+  // Your hook currently returns { data, isLoading, error } – keep as-is
+  const { data: articles, isLoading, error } = useFrontendArticles({});
 
-  // 1) Fetch the single article by slug
-  const {
-    data: article,
-    isLoading: articleLoading,
-    error: articleError,
-  } = useApi<any, Article | null>(
-    ["article", slug],
-    slug ? `${import.meta.env.VITE_API_URL}/frontend-articles/${encodeURIComponent(slug)}` : "",
-    {
-      enabled: Boolean(slug),
-      select: (json): Article | null => {
-        if (!json) return null;
-        // backend returns a single resource object (detail)
-        const a: any = (json as any).data ?? json;
+  // Pick the current article by slug (fallback to the first article)
+  const current: ArticleWithBanners | undefined = useMemo(() => {
+    if (!articles || articles.length === 0) return undefined;
+    return slug
+      ? (articles as ArticleWithBanners[]).find((a) => a.slug === slug) ?? (articles as ArticleWithBanners[])[0]
+      : (articles as ArticleWithBanners[])[0];
+  }, [articles, slug]);
 
-        // Prefer provided cover URL; else turn image id into URL via helper
-        const imagesArr: string[] = Array.isArray(a.images) ? a.images : [];
-        const primaryRaw: string | null =
-          a.coverImageUrl ??
-          (a.image ? a.image : imagesArr.length ? imagesArr[0] : null);
+  const mainCategory: Category | undefined = current?.categories?.[0];
 
-        return {
-          slug: a.slug ?? "",
-          title: a.title ?? "",
-          content: a.content ?? "",
-          excerpt: a.excerpt ?? "",
-          published_from: parseDisplayDate(
-            a.published_from ?? a.publishedAt ?? null
-          ),
-          image: a.image ?? null,
-          coverImageUrl: primaryRaw ? getArticleImageUrl(primaryRaw) : null,
-          categories: Array.isArray(a.categories) ? a.categories : [],
-          category_ids: Array.isArray(a.category_ids) ? a.category_ids : [],
-        };
-      },
-      staleTime: 60_000,
-    }
-  );
+  // Build related list from the same main category
+  const relatedAll: ApiArticle[] = useMemo(() => {
+    if (!articles || !current || !mainCategory) return [];
+    const list = articles as ApiArticle[];
+    const catId = mainCategory.id;
+    const toTs = (v?: string | null) => {
+      const t = v ? Date.parse(v) : NaN;
+      return Number.isNaN(t) ? 0 : t;
+    };
+    return list
+      .filter((a) => a.id !== current.id && a.categories?.some((c) => c.id === catId))
+      .sort((a, b) => toTs(b.published_from) - toTs(a.published_from));
+  }, [articles, current, mainCategory]);
 
-  // 2) Fetch list and derive "related" by category_ids (latest first, max 5)
-  const { data: related = [] } = useApi<{ data?: any[] }, RelatedArticle[]>(
-    ["articles", "related", slug ?? ""],
-    `/frontend-articles?fields=slug,title,image,images,image_url,categories,category_ids,published_from`,
-    {
-      enabled: Boolean(article?.category_ids?.length),
-      select: (json): RelatedArticle[] => {
-        const list: any[] = Array.isArray(json?.data) ? json!.data! : [];
-        const catIds = new Set(article?.category_ids ?? []);
-        const parseSortKey = (raw: any): number => {
-          const display = parseDisplayDate(raw);
-          if (!display) return 0;
-          const [da, mo, y] = display.split(".");
-          const d = new Date(`${y}-${mo}-${da}`);
-          return isNaN(d.getTime()) ? 0 : d.getTime();
-        };
+  // Pagination for related
+  const PAGE_SIZE = 8;
+  const rawPage = Number.parseInt(searchParams.get('page') ?? '1', 10);
+  const totalPages = Math.max(1, Math.ceil(relatedAll.length / PAGE_SIZE));
+  const page = Number.isFinite(rawPage) && rawPage >= 1 && rawPage <= totalPages ? rawPage : 1;
 
-        return list
-          .filter((it) => it.slug !== article?.slug)
-          .filter((it) =>
-            (it.category_ids ?? []).some((cid: number) => catIds.has(cid))
-          )
-          .filter((it) => !!(it.published_from ?? it.publishedAt))
-          .sort(
-            (a, b) =>
-              parseSortKey(b.published_from) - parseSortKey(a.published_from)
-          )
-          .slice(0, 5)
-          .map((it) => {
-            const imgs: string[] = Array.isArray(it.images)
-              ? it.images
-              : it.image
-              ? [it.image]
-              : [];
-            const url =
-              it.image_url ?? (imgs.length ? getArticleImageUrl(imgs[0]) : null);
+  const start = (page - 1) * PAGE_SIZE;
+  const related = relatedAll.slice(start, start + PAGE_SIZE);
 
-            return {
-              slug: it.slug ?? "",
-              title: it.title ?? "",
-              image_url: url,
-              published_from: parseDisplayDate(
-                it.published_from ?? it.publishedAt
-              ), // <-- string | null
-              categories: Array.isArray(it.categories) ? it.categories : [],
-            };
-          });
-      },
-      staleTime: 60_000,
-    }
-  );
+  const goToPage = (p: number) => {
+    const clamped = Math.min(Math.max(1, p), totalPages);
+    const next = new URLSearchParams(searchParams);
+    next.set('page', String(clamped));
+    setSearchParams(next, { replace: true });
+  };
 
-  // UI states
-  if (articleLoading) {
+  if (error) {
     return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: styles.bg,
-          color: styles.text,
-        }}
-      >
-        Ielādējas…
+      <div style={{ padding: 24 }}>
+        <h1>Articles</h1>
+        <p style={{ color: 'crimson', whiteSpace: 'pre-wrap' }}>{(error as Error).message}</p>
       </div>
     );
   }
 
-  if (articleError || !article) {
-    return (
-      <div
-        style={{
-          minHeight: "80vh",
-          padding: "2rem",
-          backgroundColor: styles.bg,
-          color: styles.text,
-        }}
-      >
-        <h1>Kļūda</h1>
-        <p>{(articleError as any)?.message || "Raksts nav atrasts."}</p>
-        <Link
-          to="/par-koledzu/aktualitates"
-          style={{
-            display: "inline-block",
-            marginTop: "1rem",
-            textDecoration: "none",
-            color: styles.highlight,
-          }}
-        >
-          ← Atpakaļ uz aktualitātēm
-        </Link>
-      </div>
-    );
+  if (isLoading || !articles || !current) {
+    return <div style={{ backgroundColor: styles.bg, padding: 24, minHeight: '100vh' }} />;
   }
 
-  const uniqueCategories: Category[] = useMemo(
-    () =>
-      Array.from(
-        new Map(article.categories.map((cat) => [cat.id, cat])).values()
-      ),
-    [article.categories]
-  );
+  const heroUrl = getArticleImageUrl(current.image, 1200);
+  const when = formatDate(current.published_from);
+  const borderSubtle = withAlpha(styles.text, '33', 0.2);
 
   return (
     <>
-      <div
-        style={{
-          position: "sticky",
-          top: "80px", // adjust to your header height
-          left: 0,
-          right: 0,
-          zIndex: 10,
-          backgroundColor: styles.element,
-        }}
-      >
-        <div
-          className="px-16 max-w-[1100px] mx-auto py-3 text-left font-bold uppercase text-md"
-          style={{ backgroundColor: styles.element, color: styles.buttonText }}
+      <StickyHeader>Aktualitātes</StickyHeader>
+
+      <div className="px-6 py-6 max-w-[1200px] mx-auto">
+        <h1
+          className="font-bold text-2xl"
+          style={{ margin: '0 0 16px 0', color: styles.text, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
         >
-          Aktualitātes
+          {current.title}
+        </h1>
+
+        {/* Responsive layout: 1 column on mobile, 2 columns on xl+ */}
+        <div className="grid grid-cols-1 gap-6 xl:[grid-template-columns:minmax(0,1fr)_320px]">
+          {/* Left: article body */}
+          <div>
+            <Hero src={heroUrl} alt={current.title} />
+            <Meta dateText={when} categoryName={mainCategory?.name} />
+            <GalleryStrip key={current.id} images={current.images as unknown} />
+
+            {/* Reusable banners component — old banner logic removed */}
+            <ArticleBanners articleBanners={current.banners}/>
+
+            <article
+              style={{ lineHeight: 1.8, color: styles.text }}
+              dangerouslySetInnerHTML={{ __html: current.content ?? '' }}
+            />
+
+            {/* Related list appears AFTER content on mobile because grid collapses to 1 column */}
+            <div className="mt-6 xl:hidden">
+              <RelatedList
+                title={mainCategory ? `Vairāk sadaļā “${mainCategory.name}”` : 'Vairāk rakstu'}
+                items={related}
+                page={page}
+                totalPages={totalPages}
+                onPrev={() => goToPage(page - 1)}
+                onNext={() => goToPage(page + 1)}
+                toHref={(a) => `${RELATED_BASE}/${a.slug}?page=${page}`}
+                getThumbUrl={(a) => getArticleImageUrl(a.image as any, 400)}
+                formatDate={formatDate}
+                borderSubtle={borderSubtle}
+              />
+            </div>
+          </div>
+
+          {/* Right: related (visible on desktop only) */}
+          <aside className="hidden xl:block">
+            <RelatedList
+              title={mainCategory ? `Vairāk sadaļā “${mainCategory.name}”` : 'Vairāk rakstu'}
+              items={related}
+              page={page}
+              totalPages={totalPages}
+              onPrev={() => goToPage(page - 1)}
+              onNext={() => goToPage(page + 1)}
+              toHref={(a) => `${RELATED_BASE}/${a.slug}?page=${page}`}
+              getThumbUrl={(a) => getArticleImageUrl(a.image as any, 400)}
+              formatDate={formatDate}
+              borderSubtle={borderSubtle}
+            />
+          </aside>
         </div>
       </div>
-
-      <section style={{ backgroundColor: styles.bg, color: styles.text }}>
-        <div className="px-6 py-8 max-w-[1100px] mx-auto">
-          <h1 className="text-3xl font-bold mb-6">{article.title}</h1>
-
-          <div className="flex flex-col md:flex-row gap-12">
-            {/* Main content */}
-            <main className="flex-[2] pr-6">
-              {article.coverImageUrl && (
-                <div className="overflow-hidden rounded-lg mb-6 shadow-lg">
-                  <img
-                    src={article.coverImageUrl}
-                    alt={article.title}
-                    className="w-full object-cover transition-transform duration-300 ease-in-out hover:scale-105"
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                  />
-                </div>
-              )}
-
-              {(uniqueCategories.length > 0 || article.published_from) && (
-                <div className="flex justify-end mb-8">
-                  <div className="flex items-center space-x-2 text-sm">
-                    {uniqueCategories[0] && (
-                      <p className="font-medium" style={{ color: styles.highlight }}>
-                        {uniqueCategories[0].name}
-                      </p>
-                    )}
-                    {article.published_from && (
-                      <>
-                        <CalendarDays className="w-4 h-4" />
-                        <span>{article.published_from}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <article
-                className="prose max-w-none"
-                dangerouslySetInnerHTML={{ __html: article.content }}
-              />
-
-              {/* related for mobile below content */}
-              <aside className="block md:hidden mt-12 border-t pt-6">
-                <div
-                  className="inline-block px-3 py-1 mb-4 rounded"
-                  style={{
-                    backgroundColor: styles.text,
-                    color: styles.bg,
-                  }}
-                >
-                  <h2 className="text-base font-semibold">Saistītie raksti</h2>
-                </div>
-                {related.length > 0 ? (
-                  <ul className="space-y-4">
-                    {related.map((r) => (
-                      <li key={r.slug} className="flex items-start space-x-3">
-                        {r.image_url ? (
-                          <img
-                            src={r.image_url}
-                            alt={r.title}
-                            className="w-16 h-16 object-cover rounded shadow-sm"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : (
-                          <div className="w-16 h-16 bg-gray-200 rounded" />
-                        )}
-                        <div>
-                          <Link
-                            to={`/par-koledzu/aktualitates/${r.slug}`}
-                            className="font-medium"
-                            style={{ color: styles.text }}
-                          >
-                            {truncateTitle(r.title)}
-                          </Link>
-                          {r.published_from && (
-                            <div
-                              className="flex items-center space-x-2 text-sm"
-                              style={{ color: styles.text }}
-                            >
-                              {r.categories.length > 0 && (
-                                <span className="font-medium">
-                                  {r.categories[0].name}
-                                </span>
-                              )}
-                              <span>{r.published_from}</span>
-                            </div>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p style={{ color: styles.text }}>Nav saistītu rakstu.</p>
-                )}
-              </aside>
-            </main>
-
-            {/* related for desktop on right */}
-            <aside
-              className="hidden md:block flex-[1] pl-6"
-              style={{
-                borderLeft: `1px solid ${
-                  contrast === "default" ? "#e5e7eb" : styles.bg2
-                }`,
-              }}
-            >
-              <div
-                className="inline-block px-3 py-1 mb-4 rounded"
-                style={{
-                  backgroundColor: styles.highlight,
-                  color: styles.bg,
-                }}
-              >
-                <h2 className="text-base font-semibold">Saistītie raksti</h2>
-              </div>
-              {related.length > 0 ? (
-                <ul className="space-y-4 mb-16">
-                  {related.map((r) => (
-                    <li key={r.slug} className="flex items-start space-x-3">
-                      {r.image_url ? (
-                        <img
-                          src={r.image_url}
-                          alt={r.title}
-                          className="w-16 h-16 object-cover rounded shadow-sm"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="w-16 h-16 bg-gray-200 rounded" />
-                      )}
-                      <div>
-                        <Link
-                          to={`/par-koledzu/aktualitates/${r.slug}`}
-                          className="font-medium"
-                          style={{ color: styles.text }}
-                        >
-                          {truncateTitle(r.title)}
-                        </Link>
-                        {r.published_from && (
-                          <div
-                            className="flex items-center space-x-2 text-sm"
-                            style={{ color: styles.text }}
-                          >
-                            {r.categories.length > 0 && (
-                              <span className="font-medium">
-                                {r.categories[0].name}
-                              </span>
-                            )}
-                            <span>{r.published_from}</span>
-                          </div>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p style={{ color: styles.text }}>Nav saistītu rakstu.</p>
-              )}
-
-              <div
-                className="inline-block px-3 py-1 mb-4 rounded"
-                style={{
-                  backgroundColor: styles.highlight,
-                  color: styles.bg,
-                }}
-              >
-                <h2 className="text-base font-semibold">Facebook jaunumi</h2>
-              </div>
-              <FacebookFeed />
-            </aside>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

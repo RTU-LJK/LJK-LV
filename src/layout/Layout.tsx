@@ -1,10 +1,10 @@
 import { Outlet } from 'react-router-dom'
-import Banner from './Banner'
-import Header from './Header'
-import ScrollToTopButton from './elements/ScrollToTopButton'
-import Footer from './Footer'
-import CookieButton from './elements/CookieButton'
-import CookieConsentModal from './elements/CookieConsentModal'
+import Banner from '../components/global/Banner'
+import Header from '../components/global/Header'
+import ScrollToTopButton from '../components/global/ScrollToTopButton'
+import Footer from '../components/global/Footer'
+import CookieButton from '../components/global/CookieButton'
+import CookieConsentModal from '../components/global/CookieConsentModal'
 
 export default function Layout({
   contrast,

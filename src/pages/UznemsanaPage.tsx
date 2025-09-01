@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { FAQ } from "../components/elements/FAQ";
-import { FAQItem } from "../components/elements/FAQItem";
-import LocationMap from "../components/elements/LocationMap";
-import ContactForm from "../components/elements/ContactForm";
+import { FAQ } from "../components/uznemsanaPages/FAQ";
+import { FAQItem } from "../components/uznemsanaPages/FAQItem";
+import LocationMap from "../components/global/LocationMap";
+import ContactForm from "../components/global/ContactForm";
 import { useContrast } from "../hooks/useContrast";
 
 interface Card {

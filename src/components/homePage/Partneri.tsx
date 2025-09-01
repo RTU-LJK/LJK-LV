@@ -4,7 +4,7 @@ import {
   useRef,
   useLayoutEffect,
 } from "react";
-import { useContrast } from "../hooks/useContrast";
+import { useContrast } from "../../hooks/useContrast";
 
 interface Partner {
   name: string;

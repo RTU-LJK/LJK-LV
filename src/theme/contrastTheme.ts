@@ -25,12 +25,13 @@ export interface ContrastStyles {
   UznemsanaBg?: string;
   ListMainTitle?: string;
   ListSubTitle?: string; 
+  tag?: string;
 }
 
 export const CONTRAST_THEME: Record<string, ContrastStyles> = {
   default: {
     bg: "#ffffff",
-    text: "#282828",
+    text: "#2A2A2A",
     border: "#1B6250",
     hover: "#256250",
     bg2: "#F8F9FA",
@@ -49,9 +50,11 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     highlight: "#1B6250",
     info: "#6C757D",
     element: "#1B6250",
+    tag: "#EEF2F7",
     cardHover: "#1A685D",
     ListMainTitle: "#99A1AF",
     ListSubTitle: "#E5E7EB",
+
   },
   "contrast-1": {
     bg: "#ffffff",
@@ -72,6 +75,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#ffffff",
     highlight: "#000000",
     element: "#CCCCCC",
+    tag: "#CCCCCC",
     UznemsanaBg: "#CCCCCC",
   },
   "contrast-2": {
@@ -93,6 +97,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#000000",
     highlight: "#ffffff",
     element:"#333333",
+    tag: "#333333",
     UznemsanaBg: "#333333",
   },
   "contrast-3": {
@@ -105,7 +110,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     bgOverlay: "rgba(0,0,0,0.4)",
     buttonBg: "rgba(255,255,255,0.4)",
     buttonBorder: "#FFF86E",
-    buttonHover: "rgba(255,255,255,0.7)",
+    buttonHover: "#FFF86E",
     buttonText: "#FFF86E",
     linkBg: "#000000",
     linkHover: "#222222",
@@ -114,6 +119,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     waveColor: "#000000",
     highlight: "#FFF86E",
     element:"#333216",
+    tag: "#333216",
     UznemsanaBg: "#333216",
   },
   "contrast-4": {
@@ -126,7 +132,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     bgOverlay: "rgba(0,0,0,0.4)",
     buttonBg: "rgba(255,255,255,0.4)",
     buttonBorder: "#000000",
-    buttonHover: "rgba(255,255,255,0.7)",
+    buttonHover: "#000000",
     buttonText: "#000000",
     linkBg: "#FFF86E",
     linkHover: "#e0e060",
@@ -134,6 +140,7 @@ export const CONTRAST_THEME: Record<string, ContrastStyles> = {
     textOutline: "#FFF86E",
     waveColor: "#FFF86E",
     highlight: "#000000",
+    tag: "#CCC658",
     element: "#CCC658",
     UznemsanaBg: "#CCC658",
   },

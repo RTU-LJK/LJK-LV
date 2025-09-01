@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { useContrast } from "../hooks/useContrast";
+import { useContrast } from "../../hooks/useContrast";
 
 export default function AktualitatesText() {
   const { styles } = useContrast();
@@ -7,7 +7,7 @@ export default function AktualitatesText() {
   return (
     <section
       style={{ backgroundColor: styles.bg2, color: styles.text }}
-      className="py-16 px-4"
+      className="py-8 px-4"
     >
       <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <h2 className="text-4xl md:text-5xl font-bold">
