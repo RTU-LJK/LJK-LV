@@ -3,6 +3,7 @@ import { Camera, Video } from "lucide-react"
 import { getArticleImageUrl } from "../../utils/getArticleImageUrl"
 import { hasGallery, hasVideo } from "../../utils/articleMedia"
 import type { Article } from "../../hooks/useArticlesByPageId"
+import { useContrast } from "../../hooks/useContrast"
 
 // If you have a contrast hook, import & use it. Otherwise, fallback styles below.
 // import { useContrast } from "../hooks/useContrast"
@@ -54,13 +55,8 @@ function normalizeCategories(
 }
 
 export function ArticlesList({ articles, catDict, routePrefix, title = "Aktualitātes" }: ArticlesListProps) {
-  // const { styles } = useContrast()
-  const styles = {
-    bg: "transparent",
-    bg2: "#F2F2F2",
-    text: "#111111",
-    info: "#666666",
-  }
+ 
+  const { styles } = useContrast();
 
   return (
     <div className="mx-auto p-4" style={{ maxWidth: 1200, backgroundColor: styles.bg, color: styles.text }}>
@@ -113,7 +109,7 @@ export function ArticlesList({ articles, catDict, routePrefix, title = "Aktualit
                       {gallery && (
                         <div
                           className="rounded-full p-1 shadow"
-                          style={{ background: "#1B6250", color: "#fff", border: "1px solid #FFFFFF20" }}
+                          style={{ background: styles.element, color: styles.buttonText, border: "1px solid #FFFFFF20" }}
                           title="Papildu attēlu galerija"
                           aria-label="Papildu attēlu galerija"
                         >

@@ -15,9 +15,6 @@ type Props = {
 export default function ArticleCard({ slug, title, image, category, dateDisp, hasGallery = false, hasVideo = false }: Props) {
   const { styles } = useContrast();
 
-  const badgeBg = "#1B6250";
-  const badgeFg = "#FFFFFF";
-
   return (
     <Link
       to={`/par-koledzu/aktualitates/${encodeURIComponent(slug)}`}
@@ -51,7 +48,6 @@ export default function ArticleCard({ slug, title, image, category, dateDisp, ha
               loading="lazy"
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             />
-            {/* bottom waves unchanged... */}
             <svg viewBox="0 0 500 120" preserveAspectRatio="none" style={{ position: "absolute", bottom: -16, left: 0, width: "100%", height: 40, pointerEvents: "none" }}>
               <path d="M0 50 C 120 90 240 20 360 50 C 420 65 460 70 500 55 L500 120 L0 120 Z" fill={styles.bg} />
             </svg>
@@ -68,12 +64,12 @@ export default function ArticleCard({ slug, title, image, category, dateDisp, ha
         {(hasGallery || hasVideo) && (
           <div className="absolute top-2 right-2 flex items-center gap-1" style={{ zIndex: 2 }}>
             {hasGallery && (
-              <div className="rounded-full p-1.5 shadow" style={{ background: badgeBg, color: badgeFg, border: `1px solid ${badgeFg}20` }} title="Papildu attēlu galerija" aria-label="Papildu attēlu galerija">
+              <div className="rounded-full p-1.5 shadow" style={{ background: styles.element, color: styles.buttonText, border: `1px solid ${styles.buttonText}20` }} title="Papildu attēlu galerija" aria-label="Papildu attēlu galerija">
                 <Camera size={16} />
               </div>
             )}
             {hasVideo && (
-              <div className="rounded-full p-1.5 shadow" style={{ background: badgeBg, color: badgeFg, border: `1px solid ${badgeFg}20` }} title="Video" aria-label="Video">
+              <div className="rounded-full p-1.5 shadow" style={{ background: styles.element, color: styles.buttonText, border: `1px solid ${styles.buttonText}20` }} title="Video" aria-label="Video">
                 <Video size={16} />
               </div>
             )}

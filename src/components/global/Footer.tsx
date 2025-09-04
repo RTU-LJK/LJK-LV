@@ -48,6 +48,10 @@ export default function Footer() {
           <img src={logoUrl} alt="LJK Logo" className="h-20 mb-4" />
           <div className="text-lg font-semibold mb-1">Rīgas Tehniskās universitātes</div>
           <div className="text-lg font-semibold">Liepājas Jūrniecības koledža</div>
+
+          <div className="mt-4 text-sm opacity-80">
+            © {new Date().getFullYear()} RTU Liepājas Jūrniecības koledža. Visas tiesības aizsargātas.
+          </div>
         </div>
 
         <div className="flex-1 text-left flex flex-col gap-2">
@@ -112,19 +116,7 @@ export default function Footer() {
   </div>
 </div>
       </div>
-      {/* Copyright mark: left-aligned on mobile, absolute bottom left on desktop */}
-      <div
-        className="w-full text-left px-4 mb-20 
-        -mt-12
-        md:absolute md:left-80 md:bottom-2 md:mb-0 md:w-auto md:px-0 md:pb-14"
-        style={{
-          color: styles.bg2,
-          fontSize: 12,
-          pointerEvents: "none"
-        }}
-      >
-        © {new Date().getFullYear()} RTU Liepājas Jūrniecības koledža. Visas tiesības aizsargātas.
-      </div>
+
     </footer>
   );
 }

@@ -1,4 +1,3 @@
-// src/components/homePage/Aktualitates.tsx
 import { useMemo } from "react";
 
 import { useContrast } from "../../hooks/useContrast";
@@ -10,7 +9,6 @@ import { hasGallery, hasVideo } from "../../utils/articleMedia";
 
 type Category = { id: number; name: string };
 
-// Fast date key without timezone drift. Works for "YYYY-MM-DD[...]" strings.
 function dateKey(s?: string | null): string | null {
   if (!s) return null;
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
@@ -38,16 +36,20 @@ export default function Aktualitates({
   filterDate,
   variant = "standalone",
   minCardWidth = 240,
+  limit,
 }: {
-  filterDate?: string;               // YYYY-MM-DD
-  variant?: "standalone" | "embedded";
+  filterDate?: string;
+  variant?: "standalone" | "embedded" | "hscroll";
   minCardWidth?: number;
+  limit?: number;
 }) {
   const { styles } = useContrast();
 
+  const computedLimit = typeof limit === "number" ? limit : filterDate ? 200 : 3;
+
   const listParams = filterDate
-    ? { from: filterDate, to: filterDate, limit: 200 as number | undefined }
-    : { highlighted: 0 as 0 | 1, limit: 3 };
+    ? { from: filterDate, to: filterDate, limit: computedLimit }
+    : { highlighted: 0 as 0 | 1, limit: computedLimit };
 
   const { data, isLoading } = useFrontendArticles(listParams);
 
@@ -55,7 +57,7 @@ export default function Aktualitates({
     const arr = Array.isArray(data) ? (data as ApiArticle[]) : [];
     if (!filterDate) return arr;
     const key = filterDate;
-    return arr.filter(a => dateKey(a.published_from) === key);
+    return arr.filter((a) => dateKey(a.published_from) === key);
   }, [data, filterDate]);
 
   const content = (
@@ -70,6 +72,32 @@ export default function Aktualitates({
         <p className="text-center">Ielādējas…</p>
       ) : items.length === 0 ? (
         <p className="text-center"></p>
+      ) : variant === "hscroll" ? (
+        // Horizontālais slideris ar snap
+        <div className="relative">
+          <div
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-4"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            {items.map((a) => (
+              <div
+                key={a.slug}
+                className="flex-none snap-center"
+                style={{ width: minCardWidth, minWidth: minCardWidth }}
+              >
+                <ArticleCard
+                  slug={a.slug}
+                  title={a.title}
+                  image={getArticleImageUrl(a.image, 800)}
+                  category={(a.categories?.[0] as Category | undefined)?.name}
+                  dateDisp={toDisplayDateLV(a.published_from)}
+                  hasGallery={hasGallery((a as any).images)}
+                  hasVideo={hasVideo((a as any).video ?? (a as any).videos)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
         <div
           className="grid gap-4"
@@ -92,7 +120,7 @@ export default function Aktualitates({
     </>
   );
 
-  if (variant === "embedded") {
+  if (variant === "embedded" || variant === "hscroll") {
     return <div>{content}</div>;
   }
 

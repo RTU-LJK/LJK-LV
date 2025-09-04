@@ -4,7 +4,6 @@ import { useArticlesByPageIdQuery, useArticleCategoriesQuery } from "../../hooks
 import type { Article } from "../../hooks/useArticlesByPageId"
 import Pagination from "../../components/articleListPage/Pagination"
 
-// ✅ named type export
 export type ArticlesByPageIdRenderCtx = {
   articlesSlice: Article[]
   catDict: Record<string, string>
