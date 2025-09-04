@@ -7,7 +7,7 @@ export default function ErrorPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Banner/>
-      <Header contrast={""} onContrastChange={function (mode: string): void {
+      <Header contrast={""} onContrastChange={function (): void {
         throw new Error("Function not implemented.");
       } }/>
       <div className="flex-1">
