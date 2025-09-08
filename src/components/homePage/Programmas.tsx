@@ -34,11 +34,13 @@ export default function Programmas() {
               i % 2 === 1 ? "lg:flex-row-reverse" : ""
             }`}
           >
+          <div className="w-full lg:w-1/2 h-[350px] rounded-xl overflow-hidden">
             <img
               src={p.image}
               alt={p.title}
-              className="w-full lg:w-1/2 h-[350px] object-contain rounded"
+              className="w-full h-full object-cover"
             />
+          </div>
             <div className="flex-1 text-center lg:text-left">
               <h3 className="text-3xl font-semibold mb-4">{p.title}</h3>
               <p className="mb-6 max-w-prose mx-auto lg:mx-0">

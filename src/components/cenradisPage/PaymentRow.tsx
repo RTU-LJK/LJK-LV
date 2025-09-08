@@ -1,7 +1,7 @@
 import React from "react";
 import { Info } from "lucide-react";
 import { useContrast } from "../../hooks/useContrast";
-import { formatMoney, formatVat } from "../../utils/cenradis";
+import { formatMoney } from "../../utils/cenradis";
 import type { ItemNode } from "../../hooks/usePaymentItems";
 
 interface Props {
@@ -30,15 +30,15 @@ const PaymentRow: React.FC<Props> = ({
   const isTitle = isMainTitle || isSubTitle;
 
   const rowBg = isMainTitle
-    ? styles.ListMainTitle ?? styles.element
+    ? (styles.ListMainTitle ?? styles.element)
     : isSubTitle
-    ? styles.ListSubTitle ?? styles.info ?? styles.element
+    ? (styles.ListSubTitle ?? styles.info ?? styles.element)
     : undefined;
 
   const rowColor = isTitle ? styles.text : undefined;
   const indentRem = (level - 1) * 1.5;
 
-  const vatCell = node.vat === 0 ? "" : formatVat(node.vat);
+  // PVN removed
   const priceCell = node.price === 0 ? "" : formatMoney(node.price);
   const maybeRowId = isMainTitle ? makeRowId(node.index) : undefined;
   const hasDescription = !!node.description && node.description.trim() !== "";
@@ -73,7 +73,8 @@ const PaymentRow: React.FC<Props> = ({
       </td>
 
       <td className="py-2 px-4" style={{ whiteSpace: "nowrap" }}>{node.unit}</td>
-      <td className="py-2 px-4" style={{ whiteSpace: "nowrap" }}>{vatCell}</td>
+
+      {/* PVN column removed */}
 
       <td className="py-2 px-4 text-right" style={{ whiteSpace: "nowrap" }}>
         <div

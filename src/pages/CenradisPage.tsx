@@ -6,6 +6,7 @@ import { flattenTree, normalizeIndex } from "../utils/cenradis";
 import SectionsFilter from "../components/cenradisPage/SectionsFilter";
 import PaymentRow from "../components/cenradisPage/PaymentRow";
 import InfoTooltip from "../components/cenradisPage/InfoTooltip";
+import StudijuMaksaTable from "../components/cenradisPage/StudijuMaksaTable";
 
 type TipState = { x: number; y: number; text: string; visible: boolean };
 
@@ -42,80 +43,77 @@ export default function CenradisPage() {
 
   const hideTip = () => setTip((t) => ({ ...t, visible: false }));
 
-  // ...imports + hooks/logic above unchanged
+  return (
+    <div style={{ backgroundColor: styles.bg, color: styles.text, minHeight: "80vh", paddingBottom: "2rem" }}>
+      <StickyHeader>Cenrādis</StickyHeader>
 
-return (
-  <div style={{ backgroundColor: styles.bg, color: styles.text, minHeight: "80vh", paddingBottom: "2rem" }}>
-    <StickyHeader>Cenrādis</StickyHeader>
-
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "1rem" }}>
-      <p className="mb-4">
-        Rīgas Tehniskās universitātes aģentūras "Rīgas Tehniskās universitātes Liepājas Jūrniecības koledžas" maksas pakalpojumu cenrādis.
-      </p>
-
-      {!!error && (
-        <p className="text-red-600" style={{ marginBottom: ".5rem" }}>
-          Error: {(error as any)?.message ?? String(error)}
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "1rem" }}>
+        <p className="font-bold text-lg mb-2">
+          Rīgas Tehniskās universitātes aģentūras "Rīgas Tehniskās universitātes Liepājas Jūrniecības koledžas" maksas pakalpojumu cenrādis 2025./2026. studiju gadā.
         </p>
-      )}
 
-      {/* Always render shell to avoid flicker */}
-      <div className="overflow-x-auto" style={{ scrollbarGutter: "stable both-edges" }}>
-        {/* Toolbar (right-aligned) — always visible */}
-        <div className="mb-2" style={{ position: "relative", display: "flex", justifyContent: "flex-end" }}>
-          <SectionsFilter sections={mainSections} onPick={scrollToSection} />
+        {!!error && (
+          <p className="text-red-600" style={{ marginBottom: ".5rem" }}>
+            Error: {(error as any)?.message ?? String(error)}
+          </p>
+        )}
+
+        {/* Always render shell to avoid flicker */}
+        <div className="overflow-x-auto" style={{ scrollbarGutter: "stable both-edges" }}>
+          {/* Toolbar (right-aligned) — always visible */}
+          <div className="mb-2" style={{ position: "relative", display: "flex", justifyContent: "flex-end" }}>
+            <SectionsFilter sections={mainSections} onPick={scrollToSection} />
+          </div>
+
+          <table
+            className="w-full table-fixed border-collapse"
+            style={{ borderSpacing: 0, tableLayout: "fixed", fontVariantNumeric: "tabular-nums" }}
+            aria-busy={loading ? "true" : "false"}
+          >
+            <colgroup>
+              <col style={{ width: "12%" }} /> {/* Indekss */}
+              <col style={{ width: "48%" }} /> {/* Pakalpojums */}
+              <col style={{ width: "18%" }} /> {/* Vienība (was 12% +6%) */}
+              <col style={{ width: "22%" }} /> {/* Cena (€) (was 16% +6%) */}
+            </colgroup>
+
+            <thead>
+              <tr
+                style={{
+                  backgroundColor: styles.element,
+                  color: styles.buttonText ?? styles.text,
+                  position: "sticky",
+                  top: 0,
+                  zIndex: 5,
+                }}
+              >
+                <th className="py-2 px-4 text-left" style={{ whiteSpace: "nowrap" }}>Indekss</th>
+                <th className="py-2 px-4 text-left">Pakalpojums</th>
+                <th className="py-2 px-4 text-left" style={{ whiteSpace: "nowrap" }}>Vienība</th>
+                {/* PVN removed */}
+                <th className="py-2 px-4 text-right" style={{ whiteSpace: "nowrap" }}>Cena (€)</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {!loading && !error && flatRows.map(({ node, level }) => (
+                <PaymentRow
+                  key={node.id}
+                  node={node}
+                  level={level}
+                  makeRowId={makeRowId}
+                  onShowTip={showTip}
+                  onHideTip={hideTip}
+                />
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        <table
-          className="w-full table-fixed border-collapse"
-          style={{ borderSpacing: 0, tableLayout: "fixed", fontVariantNumeric: "tabular-nums" }}
-          aria-busy={loading ? "true" : "false"}
-        >
-          <colgroup>
-            <col style={{ width: "12%" }} />
-            <col style={{ width: "48%" }} />
-            <col style={{ width: "12%" }} />
-            <col style={{ width: "12%" }} />
-            <col style={{ width: "16%" }} />
-          </colgroup>
-
-          <thead>
-            <tr
-              style={{
-                backgroundColor: styles.element,
-                color: styles.buttonText ?? styles.text,
-                position: "sticky",
-                top: 0,
-                zIndex: 5,
-              }}
-            >
-              <th className="py-2 px-4 text-left" style={{ whiteSpace: "nowrap" }}>Indekss</th>
-              <th className="py-2 px-4 text-left">Pakalpojums</th>
-              <th className="py-2 px-4 text-left" style={{ whiteSpace: "nowrap" }}>Vienība</th>
-              <th className="py-2 px-4 text-left" style={{ whiteSpace: "nowrap" }}>PVN</th>
-              <th className="py-2 px-4 text-right" style={{ whiteSpace: "nowrap" }}>Cena (€)</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {/* While loading, keep tbody empty to avoid any jump/flicker */}
-            {!loading && !error && flatRows.map(({ node, level }) => (
-              <PaymentRow
-                key={node.id}
-                node={node}
-                level={level}
-                makeRowId={makeRowId}
-                onShowTip={showTip}
-                onHideTip={hideTip}
-              />
-            ))}
-          </tbody>
-        </table>
+        <StudijuMaksaTable className="mt-12" />
       </div>
+
+      <InfoTooltip tip={tip} />
     </div>
-
-    <InfoTooltip tip={tip} />
-  </div>
-);
-
+    
+  );
 }
